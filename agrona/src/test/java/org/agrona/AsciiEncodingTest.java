@@ -77,6 +77,42 @@ class AsciiEncodingTest
         assertEquals(Long.MIN_VALUE, parseLongAscii(minValue, 0, minValue.length()));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "0000000000", "0000000007", "-0000000007", "01107854467", "002147483647", "-02147483648",
+        "00000000000000000000004" })
+    void shouldParseIntWithLeadingZeros(final String value)
+    {
+        assertEquals(Integer.parseInt(value), parseIntAscii(value, 0, value.length()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "0000000000000000000", "0000000000000000007", "-0000000000000000007", "01107854467123456789",
+        "009223372036854775807", "-09223372036854775808", "00000000000000000000000000004" })
+    void shouldParseLongWithLeadingZeros(final String value)
+    {
+        assertEquals(Long.parseLong(value), parseLongAscii(value, 0, value.length()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "02147483648", "-002147483649", "0021474836470" })
+    void shouldThrowExceptionWhenParsingIntegerWithLeadingZerosWhichOverflows(final String value)
+    {
+        final AsciiNumberFormatException exception =
+            assertThrowsExactly(AsciiNumberFormatException.class, () -> parseIntAscii(value, 0, value.length()));
+        assertEquals("int overflow parsing: " + value, exception.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "09223372036854775808", "-009223372036854775809", "0092233720368547758070" })
+    void shouldThrowExceptionWhenParsingLongWithLeadingZerosWhichOverflows(final String value)
+    {
+        final AsciiNumberFormatException exception =
+            assertThrowsExactly(AsciiNumberFormatException.class, () -> parseLongAscii(value, 0, value.length()));
+        assertEquals("long overflow parsing: " + value, exception.getMessage());
+    }
+
     @Test
     void shouldThrowExceptionWhenParsingIntegerWhichCanOverFlow()
     {

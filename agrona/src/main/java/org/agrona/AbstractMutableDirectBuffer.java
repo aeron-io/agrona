@@ -1867,7 +1867,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if ((end - startIndex) > INT_MAX_DIGITS)
         {
-            throwParseIntOverflowError(index, length);
+            return parseZeroPaddedPositiveIntAscii(index, length, startIndex, end);
         }
 
         final long offset = addressOffset;
@@ -1898,6 +1898,23 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
         }
 
         return tally;
+    }
+
+    private long parseZeroPaddedPositiveIntAscii(final int index, final int length, final int startIndex, final int end)
+    {
+        final int digitsStart = skipLeadingZeros(startIndex, end);
+        final int digits = end - digitsStart;
+        if (digits > INT_MAX_DIGITS)
+        {
+            throwParseIntOverflowError(index, length);
+        }
+
+        if (digits < INT_MAX_DIGITS)
+        {
+            return parsePositiveIntAscii(index, length, digitsStart, end);
+        }
+
+        return parsePositiveIntAsciiOverflowCheck(index, length, digitsStart, end);
     }
 
     private void throwParseIntError(final int index, final int length)
@@ -1963,7 +1980,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if ((end - startIndex) > LONG_MAX_DIGITS)
         {
-            throwParseLongOverflowError(index, length);
+            return parseZeroPaddedLongAscii(index, length, maxValue, startIndex, end);
         }
 
         final long offset = addressOffset;
@@ -2013,6 +2030,37 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
         }
 
         return (tally * 1000L) + lastDigits;
+    }
+
+    private long parseZeroPaddedLongAscii(
+        final int index, final int length, final int[] maxValue, final int startIndex, final int end)
+    {
+        final int digitsStart = skipLeadingZeros(startIndex, end);
+        final int digits = end - digitsStart;
+        if (digits > LONG_MAX_DIGITS)
+        {
+            throwParseLongOverflowError(index, length);
+        }
+
+        if (digits < LONG_MAX_DIGITS)
+        {
+            return parsePositiveLongAscii(index, length, digitsStart, end);
+        }
+
+        return parseLongAsciiOverflowCheck(index, length, maxValue, digitsStart, end);
+    }
+
+    private int skipLeadingZeros(final int startIndex, final int end)
+    {
+        final long offset = addressOffset;
+        final byte[] array = byteArray;
+        int i = startIndex;
+        while (i < end - 1 && '0' == UnsafeApi.getByte(array, offset + i))
+        {
+            i++;
+        }
+
+        return i;
     }
 
     private void throwParseLongError(final int index, final int length)
