@@ -280,11 +280,63 @@ public abstract class MutableDirectBufferTests
 
     @ParameterizedTest
     @ValueSource(strings = {
+        "0000000000", "0000000007", "-0000000007", "01107854467", "002147483647", "-02147483648",
+        "00000000000000000000004" })
+    void parseIntAsciiShouldAcceptLeadingZeros(final String value)
+    {
+        final int index = 5;
+        final MutableDirectBuffer buffer = newBuffer(64);
+        final int length = buffer.putStringWithoutLengthAscii(index, value);
+
+        assertEquals(Integer.parseInt(value), buffer.parseIntAscii(index, length));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "0000000000000000000", "0000000000000000007", "-0000000000000000007", "01107854467123456789",
+        "009223372036854775807", "-09223372036854775808", "00000000000000000000000000004" })
+    void parseLongAsciiShouldAcceptLeadingZeros(final String value)
+    {
+        final int index = 3;
+        final MutableDirectBuffer buffer = newBuffer(64);
+        final int length = buffer.putStringWithoutLengthAscii(index, value);
+
+        assertEquals(Long.parseLong(value), buffer.parseLongAscii(index, length));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "0000000000", "0000000007", "01107854467", "002147483647", "00000000000000000000004" })
+    void parseNaturalIntAsciiShouldAcceptLeadingZeros(final String value)
+    {
+        final int index = 6;
+        final MutableDirectBuffer buffer = newBuffer(64);
+        final int length = buffer.putStringWithoutLengthAscii(index, value);
+
+        assertEquals(Integer.parseInt(value), buffer.parseNaturalIntAscii(index, length));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "0000000000000000000", "0000000000000000007", "01107854467123456789", "009223372036854775807",
+        "00000000000000000000000000004" })
+    void parseNaturalLongAsciiShouldAcceptLeadingZeros(final String value)
+    {
+        final int index = 1;
+        final MutableDirectBuffer buffer = newBuffer(64);
+        final int length = buffer.putStringWithoutLengthAscii(index, value);
+
+        assertEquals(Long.parseLong(value), buffer.parseNaturalLongAscii(index, length));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
         "-5547483650",
         "-2147483649",
         "2147483648",
         "2147483649",
         "9999999991",
+        "02147483648",
+        "-002147483649",
         "-999999999999999999",
         "12345678901234567890" })
     void parseIntAsciiShouldThrowAsciiNumberFormatExceptionIfValueIsOutOfRange(final String value)
@@ -305,6 +357,8 @@ public abstract class MutableDirectBufferTests
         "-9223372036854775809",
         "9223372036854775808",
         "9223372036854775809",
+        "09223372036854775808",
+        "-009223372036854775809",
         "-19191919191919191919",
         "123456789012345678901234567890" })
     void parseLongAsciiShouldThrowAsciiNumberFormatExceptionIfValueIsOutOfRange(final String value)
@@ -324,6 +378,7 @@ public abstract class MutableDirectBufferTests
         "2147483648",
         "2147483649",
         "9999999991",
+        "02147483648",
         "12345678901234567890" })
     void parseNaturalIntAsciiShouldThrowAsciiNumberFormatExceptionIfValueIsOutOfRange(final String value)
     {
@@ -341,6 +396,7 @@ public abstract class MutableDirectBufferTests
     @ValueSource(strings = {
         "9223372036854775808",
         "9223372036854775809",
+        "09223372036854775808",
         "123456789012345678901234567890" })
     void parseNaturalLongAsciiShouldThrowAsciiNumberFormatExceptionIfValueIsOutOfRange(final String value)
     {

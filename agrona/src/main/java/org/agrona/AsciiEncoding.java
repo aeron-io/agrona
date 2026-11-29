@@ -458,7 +458,7 @@ public final class AsciiEncoding
     {
         if ((end - startIndex) > INT_MAX_DIGITS)
         {
-            throwParseIntOverflowError(cs, index, length);
+            return parseZeroPaddedPositiveIntAscii(cs, index, length, startIndex, end);
         }
 
         int i = startIndex;
@@ -483,6 +483,24 @@ public final class AsciiEncoding
         }
 
         return tally;
+    }
+
+    private static long parseZeroPaddedPositiveIntAscii(
+        final CharSequence cs, final int index, final int length, final int startIndex, final int end)
+    {
+        final int digitsStart = skipLeadingZeros(cs, startIndex, end);
+        final int digits = end - digitsStart;
+        if (digits > INT_MAX_DIGITS)
+        {
+            throwParseIntOverflowError(cs, index, length);
+        }
+
+        if (digits < INT_MAX_DIGITS)
+        {
+            return parsePositiveIntAscii(cs, index, length, digitsStart, end);
+        }
+
+        return parsePositiveIntAsciiOverflowCheck(cs, index, length, digitsStart, end);
     }
 
     private static void throwParseIntError(final CharSequence cs, final int index, final int length)
@@ -538,7 +556,7 @@ public final class AsciiEncoding
     {
         if ((end - startIndex) > LONG_MAX_DIGITS)
         {
-            throwParseLongOverflowError(cs, index, length);
+            return parseZeroPaddedLongAscii(cs, index, length, maxValue, startIndex, end);
         }
 
         int i = startIndex, k = 0;
@@ -581,6 +599,40 @@ public final class AsciiEncoding
         }
 
         return (tally * 1000L) + lastDigits;
+    }
+
+    private static long parseZeroPaddedLongAscii(
+        final CharSequence cs,
+        final int index,
+        final int length,
+        final int[] maxValue,
+        final int startIndex,
+        final int end)
+    {
+        final int digitsStart = skipLeadingZeros(cs, startIndex, end);
+        final int digits = end - digitsStart;
+        if (digits > LONG_MAX_DIGITS)
+        {
+            throwParseLongOverflowError(cs, index, length);
+        }
+
+        if (digits < LONG_MAX_DIGITS)
+        {
+            return parsePositiveLongAscii(cs, index, length, digitsStart, end);
+        }
+
+        return parseLongAsciiOverflowCheck(cs, index, length, maxValue, digitsStart, end);
+    }
+
+    private static int skipLeadingZeros(final CharSequence cs, final int startIndex, final int end)
+    {
+        int i = startIndex;
+        while (i < end - 1 && '0' == cs.charAt(i))
+        {
+            i++;
+        }
+
+        return i;
     }
 
     private static void throwParseLongError(final CharSequence cs, final int index, final int length)
