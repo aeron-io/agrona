@@ -18,9 +18,9 @@ package org.agrona.concurrent;
 import org.agrona.ErrorHandler;
 import org.agrona.LangUtil;
 import org.agrona.SystemUtil;
+import org.agrona.collections.MutableInteger;
 import org.agrona.concurrent.affinity.ThreadAffinity;
 import org.agrona.concurrent.affinity.ThreadAffinityException;
-import org.agrona.collections.MutableInteger;
 import org.agrona.concurrent.status.AtomicCounter;
 import org.junit.jupiter.api.Test;
 import org.mockito.stubbing.Answer;
@@ -476,10 +476,16 @@ class AgentRunnerTest
         final UnsatisfiedLinkError exception = new UnsatisfiedLinkError();
         doThrow(exception).when(mockAgent).doWork();
 
-        final Thread thread = AgentRunner.startOnThread(runner);
-        thread.join();
+        try
+        {
+            runner.run();
+            fail();
+        }
+        catch (final UnsatisfiedLinkError ex)
+        {
+            assertSame(exception, ex);
+        }
 
-        verify(mockAgent).roleName();
         verify(mockAgent).onStart();
         verify(mockAgent).doWork();
         verify(mockAgent, never()).onClose();
