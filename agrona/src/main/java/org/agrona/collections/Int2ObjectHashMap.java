@@ -1760,12 +1760,42 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
         }
 
         /**
+         * {@inheritDoc}
+         */
+        @Override
+        @DoNotSub public int hashCode()
+        {
+            return Integer.hashCode(getIntKey()) ^ Objects.hashCode(getValue());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public boolean equals(final Object o)
+        {
+            if (this == o)
+            {
+                return true;
+            }
+
+            if (!(o instanceof Entry))
+            {
+                return false;
+            }
+
+            final Entry<?, ?> that = (Entry<?, ?>)o;
+
+            return Objects.equals(getKey(), that.getKey()) && Objects.equals(getValue(), that.getValue());
+        }
+
+        /**
          * An {@link java.util.Map.Entry} implementation.
          */
         public final class MapEntry implements Entry<Integer, V>
         {
             private final int k;
-            private final V v;
+            private V v;
 
             /**
              * Create a new entry.
@@ -1803,7 +1833,9 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
             @Override
             public V setValue(final V value)
             {
-                return Int2ObjectHashMap.this.put(k, value);
+                final V oldValue = Int2ObjectHashMap.this.put(k, value);
+                v = value;
+                return oldValue;
             }
 
             /**
@@ -1812,7 +1844,7 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
             @Override
             @DoNotSub public int hashCode()
             {
-                return Integer.hashCode(getIntKey()) ^ (null != v ? v.hashCode() : 0);
+                return Integer.hashCode(k) ^ Objects.hashCode(v);
             }
 
             /**
@@ -1828,8 +1860,7 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
 
                 final Entry<?, ?> e = (Entry<?, ?>)o;
 
-                return (e.getKey() != null && e.getKey().equals(k)) &&
-                    ((e.getValue() == null && v == null) || e.getValue().equals(v));
+                return (e.getKey() != null && e.getKey().equals(k)) && Objects.equals(v, e.getValue());
             }
 
             /**

@@ -22,7 +22,11 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.stubbing.Answer;
 
+import java.util.AbstractMap;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.IntFunction;
 
@@ -522,5 +526,22 @@ class Int2NullableObjectHashMapTest
 
         assertNull(entry.setValue("new"));
         assertEquals("new", map.get(1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void entriesWithANullValueShouldEqualAndHashLikeOtherEntriesWithTheSameKeyAndValue(
+        final boolean shouldAvoidAllocation)
+    {
+        final Int2NullableObjectHashMap<String> map =
+            new Int2NullableObjectHashMap<>(8, Hashing.DEFAULT_LOAD_FACTOR, shouldAvoidAllocation);
+        map.put(1, null);
+        map.put(2, "two");
+
+        final Map.Entry<Integer, String> one = new AbstractMap.SimpleEntry<>(1, null);
+        final Map.Entry<Integer, String> two = new AbstractMap.SimpleEntry<>(2, "two");
+
+        assertEquals(one.hashCode() + two.hashCode(), map.entrySet().hashCode());
+        assertEquals(Set.of(one, two), new HashSet<>(Arrays.asList(map.entrySet().toArray())));
     }
 }

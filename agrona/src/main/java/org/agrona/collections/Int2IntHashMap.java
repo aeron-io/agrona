@@ -1468,7 +1468,7 @@ public class Int2IntHashMap implements Map<Integer, Integer>
         public final class MapEntry implements Entry<Integer, Integer>
         {
             private final int k;
-            private final int v;
+            private int v;
 
             /**
              * Constructs entry with given key and value.
@@ -1506,7 +1506,9 @@ public class Int2IntHashMap implements Map<Integer, Integer>
             @Override
             public Integer setValue(final Integer value)
             {
-                return Int2IntHashMap.this.put(k, value.intValue());
+                final int oldValue = Int2IntHashMap.this.put(k, value.intValue());
+                v = value;
+                return oldValue;
             }
 
             /**
@@ -1515,7 +1517,7 @@ public class Int2IntHashMap implements Map<Integer, Integer>
             @Override
             @DoNotSub public int hashCode()
             {
-                return Integer.hashCode(getIntKey()) ^ Integer.hashCode(getIntValue());
+                return Integer.hashCode(k) ^ Integer.hashCode(v);
             }
 
             /**

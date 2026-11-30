@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -1402,6 +1403,51 @@ class Int2IntHashMapTest
         {
             assertTrue(actual.contains(v * 2));
         }
+    }
+
+    @Test
+    void entriesFromToArrayShouldHashTheirOwnKeyAndValue()
+    {
+        map.put(1, 10);
+        map.put(2, 20);
+        map.put(3, 30);
+
+        final Object[] entries = map.entrySet().toArray();
+        for (final Object entry : entries)
+        {
+            final Entry<?, ?> e = (Entry<?, ?>)entry;
+            assertHashcodeEquals(Map.entry(e.getKey(), e.getValue()), e);
+        }
+
+        assertEquals(
+            Set.of(Map.entry(1, 10), Map.entry(2, 20), Map.entry(3, 30)),
+            new HashSet<>(Arrays.asList(entries)));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void setValueShouldUpdateAnEntryFromToArray()
+    {
+        map.put(1, 10);
+
+        final Entry<Integer, Integer> entry = (Entry<Integer, Integer>)map.entrySet().toArray()[0];
+
+        assertEquals(10, entry.setValue(11).intValue());
+        assertEntryIs(entry, 1, 11);
+        assertHashcodeEquals(Map.entry(1, 11), entry);
+        assertEquals(11, map.get(1));
+    }
+
+    @Test
+    void setValueShouldUpdateTheEntryReturnedByTheIterator()
+    {
+        map.put(1, 10);
+
+        final Entry<Integer, Integer> entry = map.entrySet().iterator().next();
+
+        assertEquals(10, entry.setValue(11).intValue());
+        assertEntryIs(entry, 1, 11);
+        assertEquals(11, map.get(1));
     }
 
     private void assertEntryIs(final Entry<Integer, Integer> entry, final int expectedKey, final int expectedValue)
