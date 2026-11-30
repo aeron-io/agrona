@@ -19,12 +19,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
@@ -1022,5 +1025,78 @@ class Int2ObjectHashMapTest
         assertNull(map.merge(key, "eleven", (oldValue, newValue) -> null));
 
         assertEquals(0, map.size());
+    }
+
+    @Test
+    void entriesShouldEqualAndHashLikeOtherEntriesWithTheSameKeyAndValue()
+    {
+        map.put(1, "one");
+        map.put(2, "two");
+
+        for (final Map.Entry<Integer, String> entry : map.entrySet())
+        {
+            final Map.Entry<Integer, String> same = Map.entry(entry.getKey(), entry.getValue());
+            assertEquals(entry, same);
+            assertEquals(same, entry);
+            assertEquals(same.hashCode(), entry.hashCode());
+        }
+
+        assertEquals(Map.of(1, "one", 2, "two").entrySet().hashCode(), map.entrySet().hashCode());
+    }
+
+    @Test
+    void entriesFromToArrayShouldHashTheirOwnKeyAndValue()
+    {
+        map.put(1, "one");
+        map.put(2, "two");
+        map.put(3, "three");
+
+        final Object[] entries = map.entrySet().toArray();
+        for (final Object entry : entries)
+        {
+            final Map.Entry<?, ?> e = (Map.Entry<?, ?>)entry;
+            assertEquals(Map.entry(e.getKey(), e.getValue()).hashCode(), e.hashCode());
+        }
+
+        assertEquals(
+            Set.of(Map.entry(1, "one"), Map.entry(2, "two"), Map.entry(3, "three")),
+            new HashSet<>(Arrays.asList(entries)));
+    }
+
+    @Test
+    void entriesShouldNotEqualAnEntryWithANullValue()
+    {
+        map.put(1, "one");
+
+        final Map.Entry<Integer, String> nullValue = new AbstractMap.SimpleEntry<>(1, null);
+
+        assertFalse(map.entrySet().iterator().next().equals(nullValue));
+        assertFalse(map.entrySet().toArray()[0].equals(nullValue));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void setValueShouldUpdateAnEntryFromToArray()
+    {
+        map.put(1, "one");
+
+        final Map.Entry<Integer, String> entry = (Map.Entry<Integer, String>)map.entrySet().toArray()[0];
+
+        assertEquals("one", entry.setValue("uno"));
+        assertEquals("uno", entry.getValue());
+        assertEquals(Map.entry(1, "uno").hashCode(), entry.hashCode());
+        assertEquals("uno", map.get(1));
+    }
+
+    @Test
+    void setValueShouldUpdateTheEntryReturnedByTheIterator()
+    {
+        map.put(1, "one");
+
+        final Map.Entry<Integer, String> entry = map.entrySet().iterator().next();
+
+        assertEquals("one", entry.setValue("uno"));
+        assertEquals("uno", entry.getValue());
+        assertEquals("uno", map.get(1));
     }
 }
