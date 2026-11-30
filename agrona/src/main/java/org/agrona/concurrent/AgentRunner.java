@@ -202,7 +202,6 @@ public class AgentRunner implements Runnable, AutoCloseable
 
             try
             {
-                isClosed = true;
                 agent.onClose();
             }
             catch (final Throwable t)
@@ -212,6 +211,10 @@ public class AgentRunner implements Runnable, AutoCloseable
                 {
                     throw (Error)t;
                 }
+            }
+            finally
+            {
+                isClosed = true;
             }
         }
     }
