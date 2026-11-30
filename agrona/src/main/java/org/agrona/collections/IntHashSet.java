@@ -759,6 +759,11 @@ public class IntHashSet extends AbstractSet<Integer>
         final T[] arrayCopy = a.length >= size ? a : (T[])Array.newInstance(componentType, size);
         copyValues(arrayCopy);
 
+        if (arrayCopy.length > size)
+        {
+            arrayCopy[size] = null;
+        }
+
         return arrayCopy;
     }
 
