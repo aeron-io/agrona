@@ -1237,7 +1237,7 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
         @Override
         public boolean remove(final Object o)
         {
-            return null != Int2ObjectHashMap.this.remove(o);
+            return remove((int)o);
         }
 
         /**
@@ -1248,7 +1248,10 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
          */
         public boolean remove(final int key)
         {
-            return null != Int2ObjectHashMap.this.remove(key);
+            @DoNotSub final int sizeBefore = size;
+            Int2ObjectHashMap.this.remove(key);
+
+            return sizeBefore != size;
         }
 
         /**
