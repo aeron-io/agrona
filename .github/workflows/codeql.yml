@@ -51,9 +51,14 @@ jobs:
         uses: github/codeql-action/autobuild@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
         if: ${{ matrix.language == 'java' }}
 
+      # CodeQL can't trace the Zig build of agrona-native-lib, so compile the same sources with gcc and the same flags.
       - name: Build native library
         if: ${{ matrix.language == 'cpp' }}
-        run: ./gradlew --no-daemon :agrona-native-lib:compileNative
+        run: |
+          gcc -std=c11 -Wall -Wextra -fPIC -shared \
+            -I agrona-native-lib/src/main/headers \
+            -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux" \
+            agrona-native-lib/src/main/c/*.c -o "$RUNNER_TEMP/libagrona.so"
 
       - name: Perform CodeQL Analysis
         id: analyze
