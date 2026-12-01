@@ -17,6 +17,9 @@ concurrency:
   group: codeql-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
+
 jobs:
   analyze:
     name: Analyze
