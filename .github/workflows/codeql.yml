@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [ java ]
+        language: [ java, cpp ]
 
     steps:
       - name: Checkout
@@ -47,6 +47,10 @@ jobs:
       - name: Autobuild
         uses: github/codeql-action/autobuild@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
         if: ${{ matrix.language == 'java' }}
+
+      - name: Build native library
+        if: ${{ matrix.language == 'cpp' }}
+        run: ./gradlew --no-daemon :agrona-native-lib:compileNative
 
       - name: Perform CodeQL Analysis
         id: analyze
