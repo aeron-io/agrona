@@ -46,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.inOrder;
@@ -425,6 +426,45 @@ class IntHashSetTest
         final Integer[] result = testSet.toArray(new Integer[testSet.size()]);
 
         assertArrayEquals(result, new Integer[]{});
+    }
+
+    @Test
+    void toArraySetsTheElementAfterTheLastToNullWhenTheArrayIsLarger()
+    {
+        addTwoElements(testSet);
+        final Integer[] into = { 7, 7, 7, 7 };
+
+        final Integer[] result = testSet.toArray(into);
+
+        assertSame(into, result);
+        assertNull(result[2]);
+        assertEquals(7, result[3]);
+        assertEquals(Set.of(1, 1001), Set.of(result[0], result[1]));
+    }
+
+    @Test
+    void toArraySetsTheElementAfterTheLastToNullWhenTheSetContainsTheMissingValue()
+    {
+        testSet.add(0);
+        testSet.add(5);
+        final Integer[] into = { 7, 7, 7 };
+
+        final Integer[] result = testSet.toArray(into);
+
+        assertNull(result[2]);
+        assertEquals(Set.of(0, 5), Set.of(result[0], result[1]));
+    }
+
+    @Test
+    void toArraySetsTheFirstElementToNullForAnEmptySet()
+    {
+        final Integer[] into = { 7, 7 };
+
+        final Integer[] result = testSet.toArray(into);
+
+        assertSame(into, result);
+        assertNull(result[0]);
+        assertEquals(7, result[1]);
     }
 
     // Test case from usage bug.
