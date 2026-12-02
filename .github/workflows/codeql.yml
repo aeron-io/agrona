@@ -52,15 +52,15 @@ jobs:
         if: ${{ matrix.language == 'java' }}
 
       # CodeQL can't trace the Zig build of agrona-native-lib, so compile every C and C++ file in it with gcc and g++,
-      # using the Zig build's flags. Like the Zig build, this finds files in any subfolder of src.
+      # using the Zig build's include folders. Like the Zig build, this finds files in any subfolder of src.
       - name: Build native library
         if: ${{ matrix.language == 'cpp' }}
         run: |
           native="$PWD/agrona-native-lib/src"
           includes=(-I "$native/main/headers" -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux")
           cd "$RUNNER_TEMP"
-          find "$native" -name '*.c' -print0 | xargs -0 -r gcc -std=c11 -Wall -Wextra -fPIC -c "${includes[@]}"
-          find "$native" -name '*.cpp' -print0 | xargs -0 -r g++ -Wall -Wextra -fPIC -c "${includes[@]}"
+          find "$native" -name '*.c' -print0 | xargs -0 -r gcc -c "${includes[@]}"
+          find "$native" -name '*.cpp' -print0 | xargs -0 -r g++ -c "${includes[@]}"
 
       - name: Perform CodeQL Analysis
         id: analyze
