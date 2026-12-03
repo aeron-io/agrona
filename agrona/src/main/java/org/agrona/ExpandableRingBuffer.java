@@ -391,7 +391,13 @@ public class ExpandableRingBuffer
             final int toEndRemaining = capacity - tailOffset;
             if (alignedLength > toEndRemaining)
             {
-                if (alignedLength <= (totalRemaining - toEndRemaining))
+                if (head == tail)
+                {
+                    // Nothing is buffered, so begin the message at the start of the buffer rather than expand it.
+                    head += toEndRemaining;
+                    tail = head;
+                }
+                else if (alignedLength <= (totalRemaining - toEndRemaining))
                 {
                     buffer.putInt(tailOffset + MESSAGE_LENGTH_OFFSET, toEndRemaining);
                     buffer.putInt(tailOffset + MESSAGE_TYPE_OFFSET, MESSAGE_TYPE_PADDING);
