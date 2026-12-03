@@ -25,6 +25,7 @@ import org.mockito.stubbing.Answer;
 import java.util.AbstractMap;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -543,5 +544,38 @@ class Int2NullableObjectHashMapTest
 
         assertEquals(one.hashCode() + two.hashCode(), map.entrySet().hashCode());
         assertEquals(Set.of(one, two), new HashSet<>(Arrays.asList(map.entrySet().toArray())));
+    }
+
+    @Test
+    void keySetRemoveShouldReturnTrueWhenTheKeyIsMappedToNull()
+    {
+        final Int2NullableObjectHashMap<String> map = new Int2NullableObjectHashMap<>();
+        map.put(1, null);
+        map.put(2, null);
+        map.put(3, "three");
+
+        assertTrue(map.keySet().remove(1));
+        assertFalse(map.containsKey(1));
+        assertFalse(map.keySet().remove(1));
+
+        assertTrue(map.keySet().remove((Object)2));
+        assertFalse(map.containsKey(2));
+        assertFalse(map.keySet().remove((Object)2));
+
+        assertTrue(map.keySet().remove(3));
+        assertTrue(map.isEmpty());
+    }
+
+    @Test
+    void keySetRemoveAllShouldReturnTrueWhenOnlyKeysMappedToNullAreRemoved()
+    {
+        final Int2NullableObjectHashMap<String> map = new Int2NullableObjectHashMap<>();
+        map.put(1, null);
+        map.put(2, "two");
+        map.put(3, "three");
+
+        assertTrue(map.keySet().removeAll(List.of(1)));
+        assertEquals(2, map.size());
+        assertFalse(map.containsKey(1));
     }
 }
