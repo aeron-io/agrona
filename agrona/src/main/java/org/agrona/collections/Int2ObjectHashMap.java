@@ -932,8 +932,9 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
             final Object thisValue = values[i];
             if (null != thisValue)
             {
-                final Object thatValue = that.get(keys[i]);
-                if (!thisValue.equals(mapNullValue(thatValue)))
+                final int key = keys[i];
+                final Object thatValue = that.get(key);
+                if (!thisValue.equals(mapNullValue(thatValue)) || (null == thatValue && !that.containsKey(key)))
                 {
                     return false;
                 }

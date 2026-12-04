@@ -24,6 +24,7 @@ import org.mockito.stubbing.Answer;
 
 import java.util.AbstractMap;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -577,5 +578,31 @@ class Int2NullableObjectHashMapTest
         assertTrue(map.keySet().removeAll(List.of(1)));
         assertEquals(2, map.size());
         assertFalse(map.containsKey(1));
+    }
+
+    @Test
+    void shouldNotEqualAMapWithADifferentKeyWhenTheValueIsNull()
+    {
+        final Int2NullableObjectHashMap<String> map = new Int2NullableObjectHashMap<>();
+        map.put(1, null);
+        map.put(2, "two");
+
+        final Map<Integer, String> other = new HashMap<>();
+        other.put(2, "two");
+        other.put(3, null);
+        final Int2NullableObjectHashMap<String> otherNullableMap = new Int2NullableObjectHashMap<>();
+        otherNullableMap.putAll(other);
+
+        assertFalse(map.equals(other));
+        assertFalse(other.equals(map));
+        assertFalse(map.equals(otherNullableMap));
+        assertFalse(otherNullableMap.equals(map));
+
+        other.remove(3);
+        other.put(1, null);
+
+        assertTrue(map.equals(other));
+        assertTrue(other.equals(map));
+        assertEquals(other.hashCode(), map.hashCode());
     }
 }
