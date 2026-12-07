@@ -139,7 +139,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         long bits = UnsafeApi.getLong(byteArray, addressOffset + index);
@@ -157,7 +157,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putLong(final int index, final long value, final ByteOrder byteOrder)
     {
-        ensureCapacity(index, SIZE_OF_LONG);
+        ensureCapacityPrimitive(index, SIZE_OF_LONG);
 
         long bits = value;
         if (NATIVE_BYTE_ORDER != byteOrder)
@@ -176,7 +176,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getLong(byteArray, addressOffset + index);
@@ -188,7 +188,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putLong(final int index, final long value)
     {
-        ensureCapacity(index, SIZE_OF_LONG);
+        ensureCapacityPrimitive(index, SIZE_OF_LONG);
 
         UnsafeApi.putLong(byteArray, addressOffset + index, value);
     }
@@ -201,7 +201,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         int bits = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -219,7 +219,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putInt(final int index, final int value, final ByteOrder byteOrder)
     {
-        ensureCapacity(index, SIZE_OF_INT);
+        ensureCapacityPrimitive(index, SIZE_OF_INT);
 
         int bits = value;
         if (NATIVE_BYTE_ORDER != byteOrder)
@@ -238,7 +238,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -250,7 +250,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putInt(final int index, final int value)
     {
-        ensureCapacity(index, SIZE_OF_INT);
+        ensureCapacityPrimitive(index, SIZE_OF_INT);
 
         UnsafeApi.putInt(byteArray, addressOffset + index, value);
     }
@@ -263,7 +263,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_DOUBLE);
+            boundsCheckPrimitive(index, SIZE_OF_DOUBLE);
         }
 
         if (NATIVE_BYTE_ORDER != byteOrder)
@@ -283,7 +283,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putDouble(final int index, final double value, final ByteOrder byteOrder)
     {
-        ensureCapacity(index, SIZE_OF_DOUBLE);
+        ensureCapacityPrimitive(index, SIZE_OF_DOUBLE);
 
         if (NATIVE_BYTE_ORDER != byteOrder)
         {
@@ -304,7 +304,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_DOUBLE);
+            boundsCheckPrimitive(index, SIZE_OF_DOUBLE);
         }
 
         return UnsafeApi.getDouble(byteArray, addressOffset + index);
@@ -316,7 +316,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putDouble(final int index, final double value)
     {
-        ensureCapacity(index, SIZE_OF_DOUBLE);
+        ensureCapacityPrimitive(index, SIZE_OF_DOUBLE);
 
         UnsafeApi.putDouble(byteArray, addressOffset + index, value);
     }
@@ -329,7 +329,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_FLOAT);
+            boundsCheckPrimitive(index, SIZE_OF_FLOAT);
         }
 
         if (NATIVE_BYTE_ORDER != byteOrder)
@@ -349,7 +349,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putFloat(final int index, final float value, final ByteOrder byteOrder)
     {
-        ensureCapacity(index, SIZE_OF_FLOAT);
+        ensureCapacityPrimitive(index, SIZE_OF_FLOAT);
 
         if (NATIVE_BYTE_ORDER != byteOrder)
         {
@@ -370,7 +370,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_FLOAT);
+            boundsCheckPrimitive(index, SIZE_OF_FLOAT);
         }
 
         return UnsafeApi.getFloat(byteArray, addressOffset + index);
@@ -382,7 +382,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putFloat(final int index, final float value)
     {
-        ensureCapacity(index, SIZE_OF_FLOAT);
+        ensureCapacityPrimitive(index, SIZE_OF_FLOAT);
 
         UnsafeApi.putFloat(byteArray, addressOffset + index, value);
     }
@@ -395,7 +395,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_SHORT);
+            boundsCheckPrimitive(index, SIZE_OF_SHORT);
         }
 
         short bits = UnsafeApi.getShort(byteArray, addressOffset + index);
@@ -413,7 +413,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putShort(final int index, final short value, final ByteOrder byteOrder)
     {
-        ensureCapacity(index, SIZE_OF_SHORT);
+        ensureCapacityPrimitive(index, SIZE_OF_SHORT);
 
         short bits = value;
         if (NATIVE_BYTE_ORDER != byteOrder)
@@ -432,7 +432,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_SHORT);
+            boundsCheckPrimitive(index, SIZE_OF_SHORT);
         }
 
         return UnsafeApi.getShort(byteArray, addressOffset + index);
@@ -444,7 +444,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putShort(final int index, final short value)
     {
-        ensureCapacity(index, SIZE_OF_SHORT);
+        ensureCapacityPrimitive(index, SIZE_OF_SHORT);
 
         UnsafeApi.putShort(byteArray, addressOffset + index, value);
     }
@@ -457,7 +457,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_BYTE);
+            boundsCheckPrimitive(index, SIZE_OF_BYTE);
         }
 
         return UnsafeApi.getByte(byteArray, addressOffset + index);
@@ -469,7 +469,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putByte(final int index, final byte value)
     {
-        ensureCapacity(index, SIZE_OF_BYTE);
+        ensureCapacityPrimitive(index, SIZE_OF_BYTE);
 
         UnsafeApi.putByte(byteArray, addressOffset + index, value);
     }
@@ -644,7 +644,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_CHAR);
+            boundsCheckPrimitive(index, SIZE_OF_CHAR);
         }
 
         char bits = UnsafeApi.getChar(byteArray, addressOffset + index);
@@ -662,7 +662,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putChar(final int index, final char value, final ByteOrder byteOrder)
     {
-        ensureCapacity(index, SIZE_OF_CHAR);
+        ensureCapacityPrimitive(index, SIZE_OF_CHAR);
 
         char bits = value;
         if (NATIVE_BYTE_ORDER != byteOrder)
@@ -681,7 +681,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_CHAR);
+            boundsCheckPrimitive(index, SIZE_OF_CHAR);
         }
 
         return UnsafeApi.getChar(byteArray, addressOffset + index);
@@ -693,7 +693,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     @Override
     public void putChar(final int index, final char value)
     {
-        ensureCapacity(index, SIZE_OF_CHAR);
+        ensureCapacityPrimitive(index, SIZE_OF_CHAR);
 
         UnsafeApi.putChar(byteArray, addressOffset + index, value);
     }
@@ -706,7 +706,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, STR_HEADER_LEN);
+            boundsCheckPrimitive(index, STR_HEADER_LEN);
         }
 
         final int length = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -726,7 +726,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, STR_HEADER_LEN);
+            boundsCheckPrimitive(index, STR_HEADER_LEN);
         }
 
         final int length = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -746,7 +746,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, STR_HEADER_LEN);
+            boundsCheckPrimitive(index, STR_HEADER_LEN);
         }
 
         int bits = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -772,7 +772,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, STR_HEADER_LEN);
+            boundsCheckPrimitive(index, STR_HEADER_LEN);
         }
 
         int bits = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -849,7 +849,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (null == value)
         {
-            ensureCapacity(index, STR_HEADER_LEN);
+            ensureCapacityPrimitive(index, STR_HEADER_LEN);
             UnsafeApi.putInt(byteArray, addressOffset + index, 0);
             return STR_HEADER_LEN;
         }
@@ -885,7 +885,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (null == value)
         {
-            ensureCapacity(index, STR_HEADER_LEN);
+            ensureCapacityPrimitive(index, STR_HEADER_LEN);
             UnsafeApi.putInt(byteArray, addressOffset + index, 0);
             return STR_HEADER_LEN;
         }
@@ -921,7 +921,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (null == value)
         {
-            ensureCapacity(index, STR_HEADER_LEN);
+            ensureCapacityPrimitive(index, STR_HEADER_LEN);
             UnsafeApi.putInt(byteArray, addressOffset + index, 0);
             return STR_HEADER_LEN;
         }
@@ -963,7 +963,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (null == value)
         {
-            ensureCapacity(index, STR_HEADER_LEN);
+            ensureCapacityPrimitive(index, STR_HEADER_LEN);
             UnsafeApi.putInt(byteArray, addressOffset + index, 0);
             return STR_HEADER_LEN;
         }
@@ -1177,7 +1177,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, STR_HEADER_LEN);
+            boundsCheckPrimitive(index, STR_HEADER_LEN);
         }
 
         final int length = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -1197,7 +1197,7 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, STR_HEADER_LEN);
+            boundsCheckPrimitive(index, STR_HEADER_LEN);
         }
 
         int bits = UnsafeApi.getInt(byteArray, addressOffset + index);
@@ -1823,12 +1823,38 @@ public abstract class AbstractMutableDirectBuffer implements MutableDirectBuffer
     }
 
     /**
+     * Perform bound checks for a primitive access, whose size is a small positive constant.
+     * <p>
+     * {@link Objects#checkIndex(int, int)} is a JIT intrinsic, an unsigned compare that C2 can eliminate or hoist
+     * out of loops, unlike {@link Objects#checkFromIndexSize(int, int, int)}.
+     *
+     * @param index to verify.
+     * @param size  of the access, a positive constant.
+     */
+    protected final void boundsCheckPrimitive(final int index, final int size)
+    {
+        Objects.checkIndex(index, capacity - size + 1);
+    }
+
+    /**
      * A hook to ensure the underlying buffer has enough capacity for writing data into the buffer.
      *
      * @param index  at which write occurs.
      * @param length in bytes.
      */
     protected abstract void ensureCapacity(int index, int length);
+
+    /**
+     * A hook to ensure the underlying buffer has enough capacity for writing a primitive into the buffer.
+     * Defaults to {@link #ensureCapacity(int, int)}.
+     *
+     * @param index at which write occurs.
+     * @param size  of the write in bytes, a positive constant.
+     */
+    protected void ensureCapacityPrimitive(final int index, final int size)
+    {
+        ensureCapacity(index, size);
+    }
 
     private int parsePositiveIntAscii(final int index, final int length, final int startIndex, final int end)
     {
