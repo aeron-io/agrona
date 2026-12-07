@@ -44,11 +44,15 @@ Build the project with [Gradle](http://gradle.org/) using this [build.gradle](ht
 
 You require the following to build Agrona:
 
-* The Latest release of Java 17. Agrona is tested with Java 17, 21, 25 and the next available EA build.
+* The Latest release of Java 25 to run Gradle. Agrona targets Java 17 and is tested with Java 17, 21, 25 and the next available EA build.
 
 Full clean and build:
 
     $ ./gradlew
+
+To compile and test with a different JDK, point `BUILD_JAVA_HOME` at it and set `BUILD_JAVA_VERSION` to its major version, e.g.:
+
+    $ BUILD_JAVA_HOME=/path/to/jdk-17 BUILD_JAVA_VERSION=17 ./gradlew
 
 License (See LICENSE file for full license)
 -------------------------------------------

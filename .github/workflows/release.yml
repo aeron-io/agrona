@@ -12,7 +12,8 @@ concurrency:
 
 env:
   GRADLE_OPTS: '-Dorg.gradle.daemon=false'
-  JAVA_VERSION: '17'
+  GRADLE_JAVA_VERSION: '25'
+  BUILD_JAVA_VERSION: '17'
 
 jobs:
   release:
@@ -30,12 +31,16 @@ jobs:
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with:
           distribution: 'zulu'
-          java-version: ${{ env.JAVA_VERSION }}
-      - name: Setup BUILD_JAVA_HOME & BUILD_JAVA_VERSION
+          java-version: ${{ env.BUILD_JAVA_VERSION }}
+      - name: Setup BUILD_JAVA_HOME
         run: |
           java -Xinternalversion
           echo "BUILD_JAVA_HOME=${JAVA_HOME}" >> $GITHUB_ENV
-          echo "BUILD_JAVA_VERSION=${{ env.JAVA_VERSION }}" >> $GITHUB_ENV
+      - name: Setup java to run Gradle script
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: 'zulu'
+          java-version: ${{ env.GRADLE_JAVA_VERSION }}
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@50e97c2cd7a37755bbfafc9c5b7cafaece252f6e # v6.1.0
         with:
