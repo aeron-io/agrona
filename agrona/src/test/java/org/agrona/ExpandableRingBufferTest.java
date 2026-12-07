@@ -256,6 +256,43 @@ class ExpandableRingBufferTest
     }
 
     @Test
+    void shouldAppendMessageThatFitsWhenEmptyAtMaxCapacity()
+    {
+        final ExpandableRingBuffer ringBuffer = new ExpandableRingBuffer(1024, 1024, false);
+        final ExpandableRingBuffer.MessageConsumer mockConsumer = mock(ExpandableRingBuffer.MessageConsumer.class);
+        when(mockConsumer.onMessage(any(), anyInt(), anyInt(), anyInt())).thenReturn(Boolean.TRUE);
+
+        // A 512 byte record, once consumed, leaves the buffer empty with the tail at 512.
+        assertTrue(ringBuffer.append(TEST_MSG, 0, 504));
+        ringBuffer.consume(mockConsumer, 1);
+        assertTrue(ringBuffer.isEmpty());
+
+        // A 608 byte record does not fit between the tail and the end, but the empty buffer can hold it.
+        assertTrue(ringBuffer.append(TEST_MSG, 0, 600));
+        assertThat(ringBuffer.size(), is(608));
+        assertThat(ringBuffer.capacity(), is(1024));
+
+        assertThat(ringBuffer.consume(mockConsumer, Integer.MAX_VALUE), is(608));
+        verify(mockConsumer).onMessage(any(MutableDirectBuffer.class), anyInt(), eq(600), eq(608));
+        assertTrue(ringBuffer.isEmpty());
+    }
+
+    @Test
+    void shouldNotExpandEmptyBufferForMessageThatFitsCapacity()
+    {
+        final ExpandableRingBuffer ringBuffer = new ExpandableRingBuffer(1024, 4096, false);
+        final ExpandableRingBuffer.MessageConsumer mockConsumer = mock(ExpandableRingBuffer.MessageConsumer.class);
+        when(mockConsumer.onMessage(any(), anyInt(), anyInt(), anyInt())).thenReturn(Boolean.TRUE);
+
+        assertTrue(ringBuffer.append(TEST_MSG, 0, 504));
+        ringBuffer.consume(mockConsumer, 1);
+
+        assertTrue(ringBuffer.append(TEST_MSG, 0, 600));
+        assertThat(ringBuffer.capacity(), is(1024));
+        assertThat(ringBuffer.size(), is(608));
+    }
+
+    @Test
     void shouldIterateFromOffsetHeadWithExpansionDueToAppend()
     {
         final int alignedLengthOne = BitUtil.align(MSG_LENGTH_ONE + HEADER_LENGTH, HEADER_ALIGNMENT);
