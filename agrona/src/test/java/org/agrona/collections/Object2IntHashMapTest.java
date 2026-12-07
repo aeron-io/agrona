@@ -24,6 +24,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.IntPredicate;
 import java.util.function.ToIntFunction;
@@ -1165,6 +1166,25 @@ class Object2IntHashMapTest
         assertFalse(map.entrySet().removeIfInt(filter));
         assertEquals(1, map.size());
         assertEquals(2, map.getValue("two"));
+    }
+
+    @Test
+    void shouldNotEqualAMapWithKeysOfAnotherType()
+    {
+        objectToIntMap.put("1", 1);
+
+        final Int2IntHashMap intKeys = new Int2IntHashMap(MISSING_VALUE);
+        intKeys.put(1, 1);
+        final Map<Integer, Integer> treeMap = new TreeMap<>();
+        treeMap.put(1, 1);
+        final Object2LongHashMap<String> objectToLongMap = new Object2LongHashMap<>(MISSING_VALUE);
+        objectToLongMap.put("1", 1);
+
+        assertFalse(objectToIntMap.equals(intKeys));
+        assertFalse(intKeys.equals(objectToIntMap));
+        assertFalse(objectToIntMap.equals(treeMap));
+        assertFalse(treeMap.equals(objectToIntMap));
+        assertFalse(objectToLongMap.equals(intKeys));
     }
 
     private void assertIterateKeys(final Collection<String> initialSet)

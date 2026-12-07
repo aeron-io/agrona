@@ -28,6 +28,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
@@ -1098,5 +1099,21 @@ class Int2ObjectHashMapTest
         assertEquals("one", entry.setValue("uno"));
         assertEquals("uno", entry.getValue());
         assertEquals("uno", map.get(1));
+    }
+
+    @Test
+    void shouldNotEqualAMapWithKeysOfAnotherType()
+    {
+        map.put(1, "one");
+
+        final Long2ObjectHashMap<String> longKeys = new Long2ObjectHashMap<>();
+        longKeys.put(1L, "one");
+        final Map<String, String> stringKeys = new TreeMap<>();
+        stringKeys.put("1", "one");
+
+        assertFalse(map.equals(longKeys));
+        assertFalse(longKeys.equals(map));
+        assertFalse(map.equals(stringKeys));
+        assertFalse(stringKeys.equals(map));
     }
 }

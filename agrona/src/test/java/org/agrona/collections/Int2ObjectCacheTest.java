@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -795,5 +796,21 @@ class Int2ObjectCacheTest
         assertNull(removed);
         assertEquals(2, cache.size());
         assertEquals(0, evicted.get());
+    }
+
+    @Test
+    void shouldNotEqualAMapWithKeysOfAnotherType()
+    {
+        cache.put(1, "one");
+
+        final Long2ObjectCache<String> longKeys = new Long2ObjectCache<>(NUM_SETS, SET_SIZE, EVICTION_CONSUMER);
+        longKeys.put(1L, "one");
+        final Map<String, String> stringKeys = new TreeMap<>();
+        stringKeys.put("1", "one");
+
+        assertFalse(cache.equals(longKeys));
+        assertFalse(longKeys.equals(cache));
+        assertFalse(cache.equals(stringKeys));
+        assertFalse(stringKeys.equals(cache));
     }
 }

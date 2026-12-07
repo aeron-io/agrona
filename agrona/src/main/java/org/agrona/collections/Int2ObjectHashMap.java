@@ -927,18 +927,25 @@ public class Int2ObjectHashMap<V> implements Map<Integer, V>
 
         final int[] keys = this.keys;
         final Object[] values = this.values;
-        for (@DoNotSub int i = 0, length = values.length; i < length; i++)
+        try
         {
-            final Object thisValue = values[i];
-            if (null != thisValue)
+            for (@DoNotSub int i = 0, length = values.length; i < length; i++)
             {
-                final int key = keys[i];
-                final Object thatValue = that.get(key);
-                if (!thisValue.equals(mapNullValue(thatValue)) || (null == thatValue && !that.containsKey(key)))
+                final Object thisValue = values[i];
+                if (null != thisValue)
                 {
-                    return false;
+                    final int key = keys[i];
+                    final Object thatValue = that.get(key);
+                    if (!thisValue.equals(mapNullValue(thatValue)) || (null == thatValue && !that.containsKey(key)))
+                    {
+                        return false;
+                    }
                 }
             }
+        }
+        catch (final @DoNotSub ClassCastException | NullPointerException ignore)
+        {
+            return false;
         }
 
         return true;
