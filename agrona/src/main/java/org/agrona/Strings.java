@@ -25,7 +25,7 @@ public final class Strings
     }
 
     /**
-     * Is a string null or empty?
+     * Is a string null or empty.
      *
      * @param value to be tested.
      * @return true if the value is null or an empty string.

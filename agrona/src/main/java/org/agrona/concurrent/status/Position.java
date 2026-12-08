@@ -30,7 +30,7 @@ public abstract class Position extends ReadablePosition
     }
 
     /**
-     * Has this Position been closed?
+     * Has this Position been closed.
      *
      * @return true if this position has already been closed.
      */

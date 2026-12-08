@@ -43,7 +43,7 @@
 
         <module name="MissingOverride"/>
 
-        <module name="JavadocStyle"/>
+        <module name="SummaryJavadoc"/>
         <module name="JavadocType"/>
         <module name="JavadocMethod">
             <property name="allowInlineReturn" value="true"/>

@@ -243,7 +243,7 @@ public class DynamicCompositeAgent implements Agent
     }
 
     /**
-     * Has the last successful {@link #tryAdd(Agent)} operation been processed in the {@link #doWork()} cycle?
+     * Has the last successful {@link #tryAdd(Agent)} operation been processed in the {@link #doWork()} cycle.
      *
      * @return the last successful {@link #tryAdd(Agent)} operation been processed in the {@link #doWork()} cycle?
      * @see #tryAdd(Agent)
@@ -283,7 +283,7 @@ public class DynamicCompositeAgent implements Agent
     }
 
     /**
-     * Has the last {@link #tryRemove(Agent)} operation been processed in the {@link #doWork()} cycle?
+     * Has the last {@link #tryRemove(Agent)} operation been processed in the {@link #doWork()} cycle.
      *
      * @return the last {@link #tryRemove(Agent)} operation been processed in the {@link #doWork()} cycle?
      * @see #tryRemove(Agent)
