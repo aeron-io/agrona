@@ -42,7 +42,7 @@ public final class ErrorLogReader
     }
 
     /**
-     * Has the error buffer any recorded errors?
+     * Has the error buffer any recorded errors.
      *
      * @param buffer containing the {@link DistinctErrorLog}.
      * @return true if there is at least one error.
