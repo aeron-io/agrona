@@ -941,17 +941,24 @@ public class Int2ObjectCache<V> implements Map<Integer, V>
 
         final int[] keys = this.keys;
         final Object[] values = this.values;
-        for (@DoNotSub int i = 0, length = values.length; i < length; i++)
+        try
         {
-            final Object thisValue = values[i];
-            if (null != thisValue)
+            for (@DoNotSub int i = 0, length = values.length; i < length; i++)
             {
-                final Object thatValue = that.get(keys[i]);
-                if (!thisValue.equals(thatValue))
+                final Object thisValue = values[i];
+                if (null != thisValue)
                 {
-                    return false;
+                    final Object thatValue = that.get(keys[i]);
+                    if (!thisValue.equals(thatValue))
+                    {
+                        return false;
+                    }
                 }
             }
+        }
+        catch (final @DoNotSub ClassCastException | NullPointerException ignore)
+        {
+            return false;
         }
 
         return true;

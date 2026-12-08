@@ -856,23 +856,30 @@ public class Object2IntHashMap<K> implements Map<K, Integer>
         final int missingValue = this.missingValue;
         final int thatMissingValue =
             o instanceof Object2IntHashMap ? ((Object2IntHashMap<?>)o).missingValue : missingValue;
-        for (@DoNotSub int i = 0, length = values.length; i < length; i++)
+        try
         {
-            final int thisValue = values[i];
-            if (missingValue != thisValue)
+            for (@DoNotSub int i = 0, length = values.length; i < length; i++)
             {
-                final Object thatValueObject = that.get(keys[i]);
-                if (!(thatValueObject instanceof Integer))
+                final int thisValue = values[i];
+                if (missingValue != thisValue)
                 {
-                    return false;
-                }
+                    final Object thatValueObject = that.get(keys[i]);
+                    if (!(thatValueObject instanceof Integer))
+                    {
+                        return false;
+                    }
 
-                final int thatValue = (Integer)thatValueObject;
-                if (thatMissingValue == thatValue || thisValue != thatValue)
-                {
-                    return false;
+                    final int thatValue = (Integer)thatValueObject;
+                    if (thatMissingValue == thatValue || thisValue != thatValue)
+                    {
+                        return false;
+                    }
                 }
             }
+        }
+        catch (final @DoNotSub ClassCastException | NullPointerException ignore)
+        {
+            return false;
         }
 
         return true;
