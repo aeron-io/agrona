@@ -308,9 +308,9 @@ public class DeadlineTimerWheel
         final int tickIndex = indexInTickArray(timerId);
         final int wheelIndex = (spokeIndex << allocationBitsToShift) + tickIndex;
 
-        if (spokeIndex < ticksPerWheel)
+        if (spokeIndex >= 0 && spokeIndex < ticksPerWheel)
         {
-            if (tickIndex < tickAllocation && NULL_DEADLINE != wheel[wheelIndex])
+            if (tickIndex >= 0 && tickIndex < tickAllocation && NULL_DEADLINE != wheel[wheelIndex])
             {
                 wheel[wheelIndex] = NULL_DEADLINE;
                 timerCount--;
@@ -443,9 +443,9 @@ public class DeadlineTimerWheel
         final int tickIndex = indexInTickArray(timerId);
         final int wheelIndex = (spokeIndex << allocationBitsToShift) + tickIndex;
 
-        if (spokeIndex < ticksPerWheel)
+        if (spokeIndex >= 0 && spokeIndex < ticksPerWheel)
         {
-            if (tickIndex < tickAllocation)
+            if (tickIndex >= 0 && tickIndex < tickAllocation)
             {
                 return wheel[wheelIndex];
             }
