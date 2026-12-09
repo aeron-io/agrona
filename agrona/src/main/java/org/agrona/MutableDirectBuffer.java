@@ -27,7 +27,7 @@ import java.nio.ByteOrder;
 public interface MutableDirectBuffer extends DirectBuffer
 {
     /**
-     * Is this buffer expandable to accommodate putting data into it beyond the current capacity?
+     * Is this buffer expandable to accommodate putting data into it beyond the current capacity.
      *
      * @return true is the underlying storage can expand otherwise false.
      */

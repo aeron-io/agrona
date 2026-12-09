@@ -135,7 +135,7 @@ public class AgentRunner implements Runnable, AutoCloseable
     }
 
     /**
-     * Has the {@link Agent} been running?
+     * Has the {@link Agent} been running.
      *
      * @return has the {@link Agent} been started successfully and not closed?
      */
@@ -145,7 +145,7 @@ public class AgentRunner implements Runnable, AutoCloseable
     }
 
     /**
-     * Has the {@link Agent} been closed?
+     * Has the {@link Agent} been closed.
      *
      * @return has the {@link Agent} been closed?
      */

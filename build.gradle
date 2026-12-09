@@ -179,6 +179,9 @@ subprojects {
         javaLauncher = javaToolchains.launcherFor {
             languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
         }
+        onlyIf('Checkstyle requires Gradle to run on Java 21 or later') {
+            JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)
+        }
     }
 
     java {

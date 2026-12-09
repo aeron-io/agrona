@@ -59,7 +59,7 @@ public class AgentInvoker implements AutoCloseable
     }
 
     /**
-     * Has the {@link Agent} been started?
+     * Has the {@link Agent} been started.
      *
      * @return has the {@link Agent} been started?
      */
@@ -69,7 +69,7 @@ public class AgentInvoker implements AutoCloseable
     }
 
     /**
-     * Has the {@link Agent} been running?
+     * Has the {@link Agent} been running.
      *
      * @return has the {@link Agent} been started successfully and not closed?
      */
@@ -79,7 +79,7 @@ public class AgentInvoker implements AutoCloseable
     }
 
     /**
-     * Has the {@link Agent} been closed?
+     * Has the {@link Agent} been closed.
      *
      * @return has the {@link Agent} been closed?
      */

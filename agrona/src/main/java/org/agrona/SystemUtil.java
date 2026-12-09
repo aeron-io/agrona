@@ -149,7 +149,7 @@ public final class SystemUtil
     }
 
     /**
-     * Is a debugger attached to the JVM?
+     * Is a debugger attached to the JVM.
      *
      * @return {@code true} if attached otherwise false.
      */

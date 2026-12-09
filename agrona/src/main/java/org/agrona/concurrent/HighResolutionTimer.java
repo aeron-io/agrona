@@ -29,7 +29,7 @@ public final class HighResolutionTimer
     }
 
     /**
-     * Has the high resolution timer been enabled?
+     * Has the high resolution timer been enabled.
      *
      * @return true if we believe it is enabled otherwise false.
      */

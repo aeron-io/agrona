@@ -112,7 +112,7 @@ public class AtomicCounter implements AutoCloseable
     }
 
     /**
-     * Has this counter been closed?
+     * Has this counter been closed.
      *
      * @return true if this counter has already been closed.
      */
