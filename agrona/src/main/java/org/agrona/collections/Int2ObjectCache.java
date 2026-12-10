@@ -18,6 +18,7 @@ package org.agrona.collections;
 import org.agrona.generation.DoNotSub;
 
 import java.util.AbstractCollection;
+import java.util.AbstractMap;
 import java.util.AbstractSet;
 import java.util.Iterator;
 import java.util.Map;
@@ -1199,6 +1200,43 @@ public class Int2ObjectCache<V> implements Map<Integer, V>
         {
             throw new UnsupportedOperationException("Cannot remove from EntrySet");
         }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Object[] toArray()
+        {
+            return toArray(new Object[size()]);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> T[] toArray(final T[] a)
+        {
+            final T[] array = a.length >= size ?
+                a : (T[])java.lang.reflect.Array.newInstance(a.getClass().getComponentType(), size);
+            final EntryIterator it = iterator();
+
+            for (@DoNotSub int i = 0; i < array.length; i++)
+            {
+                if (it.hasNext())
+                {
+                    it.next();
+                    array[i] = (T)it.allocateDuplicateEntry();
+                }
+                else
+                {
+                    array[i] = null;
+                    break;
+                }
+            }
+
+            return array;
+        }
     }
 
     /**
@@ -1395,6 +1433,41 @@ public class Int2ObjectCache<V> implements Map<Integer, V>
         public V setValue(final V value)
         {
             throw new UnsupportedOperationException("no set on this iterator");
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @DoNotSub public int hashCode()
+        {
+            return Integer.hashCode(getIntKey()) ^ Objects.hashCode(getValue());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public boolean equals(final Object o)
+        {
+            if (this == o)
+            {
+                return true;
+            }
+
+            if (!(o instanceof Entry))
+            {
+                return false;
+            }
+
+            final Entry<?, ?> that = (Entry<?, ?>)o;
+
+            return Objects.equals(getKey(), that.getKey()) && Objects.equals(getValue(), that.getValue());
+        }
+
+        private Entry<Integer, V> allocateDuplicateEntry()
+        {
+            return new AbstractMap.SimpleImmutableEntry<>(getIntKey(), getValue());
         }
     }
 }
