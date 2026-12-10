@@ -947,6 +947,11 @@ public class IntHashSet extends AbstractSet<Integer>
          */
         public int nextValue()
         {
+            if (!hasNext())
+            {
+                throw new NoSuchElementException();
+            }
+
             if (remaining == 1 && containsMissingValue)
             {
                 remaining = 0;
