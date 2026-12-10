@@ -322,6 +322,7 @@ public class Object2IntCounterMap<K>
             else if (initialValue == newValue)
             {
                 size--;
+                keys[index] = null;
                 compactChain(index);
             }
         }
@@ -454,6 +455,7 @@ public class Object2IntCounterMap<K>
             if (Objects.equals(keys[index], key))
             {
                 oldValue = values[index];
+                keys[index] = null;
                 values[index] = initialValue;
                 size--;
 

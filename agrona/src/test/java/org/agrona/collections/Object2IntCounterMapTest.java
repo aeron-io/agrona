@@ -18,6 +18,7 @@ package org.agrona.collections;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
+import java.lang.ref.WeakReference;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.ObjIntConsumer;
 import java.util.function.ToIntFunction;
@@ -377,6 +378,36 @@ class Object2IntCounterMapTest
         assertEquals(INITIAL_VALUE, map.get(1));
         assertTrue(map.isEmpty());
         assertFalse(map.containsKey(1));
+    }
+
+    @Test
+    void shouldNotRetainKeyAfterRemove()
+    {
+        final Object2IntCounterMap<Object> map = new Object2IntCounterMap<>(INITIAL_VALUE);
+        Object key = new Object();
+        final WeakReference<Object> keyRef = new WeakReference<>(key);
+        map.put(key, 7);
+
+        assertEquals(7, map.remove(key));
+        key = null;
+        System.gc();
+
+        assertNull(keyRef.get());
+    }
+
+    @Test
+    void shouldNotRetainKeyAfterDecToInitialVal()
+    {
+        final Object2IntCounterMap<Object> map = new Object2IntCounterMap<>(INITIAL_VALUE);
+        Object key = new Object();
+        final WeakReference<Object> keyRef = new WeakReference<>(key);
+        map.incrementAndGet(key);
+
+        assertEquals(INITIAL_VALUE, map.decrementAndGet(key));
+        key = null;
+        System.gc();
+
+        assertNull(keyRef.get());
     }
 
     @Test
