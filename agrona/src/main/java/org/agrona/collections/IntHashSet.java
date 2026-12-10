@@ -561,6 +561,14 @@ public class IntHashSet extends AbstractSet<Integer>
      */
     public boolean removeAll(final IntHashSet coll)
     {
+        if (this == coll)
+        {
+            // Removing values compacts the array being iterated over, so values can be moved behind the loop.
+            final boolean removed = !isEmpty();
+            clear();
+            return removed;
+        }
+
         boolean removed = false;
 
         for (final int value : coll.values)
