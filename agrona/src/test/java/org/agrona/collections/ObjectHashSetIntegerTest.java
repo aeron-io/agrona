@@ -593,6 +593,29 @@ class ObjectHashSetIntegerTest
 
     @ParameterizedTest
     @MethodSource("data")
+    void isEmptyAfterRemovingItself(final ObjectHashSet<Integer> testSet)
+    {
+        for (int i = 1; i <= 64; i++)
+        {
+            testSet.add(i);
+        }
+
+        assertTrue(testSet.removeAll(testSet));
+
+        assertTrue(testSet.isEmpty());
+        assertFalse(testSet.iterator().hasNext());
+    }
+
+    @ParameterizedTest
+    @MethodSource("data")
+    void removingItselfWhenEmptyDoesNothing(final ObjectHashSet<Integer> testSet)
+    {
+        assertFalse(testSet.removeAll(testSet));
+        assertTrue(testSet.isEmpty());
+    }
+
+    @ParameterizedTest
+    @MethodSource("data")
     void removeElementsFromIterator(final ObjectHashSet<Integer> testSet)
     {
         addTwoElements(testSet);

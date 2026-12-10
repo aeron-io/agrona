@@ -460,6 +460,14 @@ public class ObjectHashSet<T> extends AbstractSet<T>
      */
     public boolean removeAll(final ObjectHashSet<T> coll)
     {
+        if (this == coll)
+        {
+            // Removing values compacts the array being iterated over, so values can be moved behind the loop.
+            final boolean removed = !isEmpty();
+            clear();
+            return removed;
+        }
+
         boolean acc = false;
 
         for (final T value : coll.values)

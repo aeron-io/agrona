@@ -1150,6 +1150,28 @@ class IntHashSetTest
     }
 
     @Test
+    void removeAllOfItselfRemovesEveryValue()
+    {
+        for (int i = 1; i <= 64; i++)
+        {
+            testSet.add(i);
+        }
+        testSet.add(MISSING_VALUE);
+
+        assertTrue(testSet.removeAll(testSet));
+
+        assertTrue(testSet.isEmpty());
+        assertFalse(testSet.iterator().hasNext());
+    }
+
+    @Test
+    void removeAllOfItselfIsANoOpForAnEmptySet()
+    {
+        assertFalse(testSet.removeAll(testSet));
+        assertTrue(testSet.isEmpty());
+    }
+
+    @Test
     void removeAllRemovesMissingValueOfTheOtherSet()
     {
         final IntHashSet other = new IntHashSet(10);
