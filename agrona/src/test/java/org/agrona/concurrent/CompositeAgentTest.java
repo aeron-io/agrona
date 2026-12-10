@@ -84,16 +84,10 @@ class CompositeAgentTest
             doThrow(new AgentException(index)).when(agent).onStart();
         }
 
-        try
+        final RuntimeException startException = assertThrows(RuntimeException.class, compositeAgent::onStart);
+        for (final Throwable suppressed : startException.getSuppressed())
         {
-            compositeAgent.onStart();
-        }
-        catch (final Exception e)
-        {
-            for (final Throwable suppressed : e.getSuppressed())
-            {
-                assertTrue(suppressed instanceof AgentException);
-            }
+            assertTrue(suppressed instanceof AgentException);
         }
 
         for (final Agent agent : agents)
@@ -110,14 +104,8 @@ class CompositeAgentTest
 
         for (int i = 0; i < agents.length; i++)
         {
-            try
-            {
-                compositeAgent.doWork();
-            }
-            catch (final AgentException e)
-            {
-                assertEquals(i, e.index);
-            }
+            final AgentException e = assertThrows(AgentException.class, compositeAgent::doWork);
+            assertEquals(i, e.index);
         }
 
         for (final Agent agent : agents)
@@ -132,16 +120,10 @@ class CompositeAgentTest
             doThrow(new AgentException(index)).when(agent).onClose();
         }
 
-        try
+        final RuntimeException closeException = assertThrows(RuntimeException.class, compositeAgent::onClose);
+        for (final Throwable suppressed : closeException.getSuppressed())
         {
-            compositeAgent.onClose();
-        }
-        catch (final Exception e)
-        {
-            for (final Throwable suppressed : e.getSuppressed())
-            {
-                assertTrue(suppressed instanceof AgentException);
-            }
+            assertTrue(suppressed instanceof AgentException);
         }
 
         for (final Agent agent : agents)
