@@ -140,6 +140,22 @@ class ExpandableRingBufferTest
     }
 
     @Test
+    void shouldResetCapacityToZero()
+    {
+        final int maxCapacity = BitUtil.align(MSG_LENGTH_TWO + HEADER_LENGTH, HEADER_ALIGNMENT);
+        final ExpandableRingBuffer ringBuffer = new ExpandableRingBuffer(0, maxCapacity, false);
+
+        assertTrue(ringBuffer.append(TEST_MSG, 0, MSG_LENGTH_TWO));
+
+        ringBuffer.reset(0);
+        assertThat(ringBuffer.capacity(), is(0));
+        assertTrue(ringBuffer.isEmpty());
+
+        assertTrue(ringBuffer.append(TEST_MSG, 0, MSG_LENGTH_TWO));
+        assertThat(ringBuffer.capacity(), is(maxCapacity));
+    }
+
+    @Test
     void shouldAppendThenConsumeMessage()
     {
         final ExpandableRingBuffer ringBuffer = new ExpandableRingBuffer();
