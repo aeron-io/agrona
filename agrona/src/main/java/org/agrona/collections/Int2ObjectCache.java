@@ -95,7 +95,7 @@ public class Int2ObjectCache<V> implements Map<Integer, V>
         validatePositivePowerOfTwo(setSize);
         requireNonNull(evictionConsumer, "null values are not permitted");
 
-        if (((long)numSets) * setSize > (Integer.MAX_VALUE - 8))
+        if (((long)numSets) * setSize > ArrayUtil.MAX_CAPACITY)
         {
             throw new IllegalArgumentException(
                 "total capacity must be <= max array size: numSets=" + numSets + " setSize=" + setSize);
