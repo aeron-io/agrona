@@ -223,6 +223,24 @@ class DeadlineTimerWheelTest
     }
 
     @Test
+    void shouldNotCancelOrFindTimerForNegativeTimerId()
+    {
+        final int tickAllocation = 4;
+        final DeadlineTimerWheel wheel = new DeadlineTimerWheel(TIME_UNIT, 0, RESOLUTION, 8, tickAllocation);
+        final long deadline = 0;
+        final long id = wheel.scheduleTimer(deadline);
+        final long negativeTickIndexId = (1L << 32) | (-tickAllocation & 0xFFFF_FFFFL);
+
+        assertEquals(DeadlineTimerWheel.NULL_DEADLINE, wheel.deadline(-1));
+        assertFalse(wheel.cancelTimer(-1));
+        assertEquals(DeadlineTimerWheel.NULL_DEADLINE, wheel.deadline(negativeTickIndexId));
+        assertFalse(wheel.cancelTimer(negativeTickIndexId));
+
+        assertEquals(1L, wheel.timerCount());
+        assertEquals(deadline, wheel.deadline(id));
+    }
+
+    @Test
     void shouldHandleExpiringTimersInPreviousTicks()
     {
         long controlTimestamp = 0;
