@@ -147,7 +147,10 @@ class SystemUtilTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "123x", "1p", "0xs", "42xxl", "s", "S", "2ps", "5px", "4u", "5n", "3m", "us", "ms", "ns" })
+    @ValueSource(strings = {
+        "123x", "1p", "0xs", "42xxl", "s", "S", "2ps", "5px", "4u", "5n", "3m", "us", "ms", "ns",
+        "1ss", "2sS", "3Ss", "4SS"
+    })
     void shouldRejectInvalidDurationSuffix(final String value)
     {
         final NumberFormatException exception =
