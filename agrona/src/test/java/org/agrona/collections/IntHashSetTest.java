@@ -217,6 +217,40 @@ class IntHashSetTest
     }
 
     @Test
+    void iteratorRemovesLastValueAfterNextThrowsNoSuchElementException()
+    {
+        addTwoElements(testSet);
+
+        final IntHashSet.IntIterator iterator = testSet.iterator();
+        iterator.nextValue();
+        final int lastValue = iterator.nextValue();
+        assertThrows(NoSuchElementException.class, iterator::nextValue);
+
+        iterator.remove();
+
+        assertEquals(1, testSet.size());
+        assertFalse(testSet.contains(lastValue));
+    }
+
+    @Test
+    void iteratorRemovesMissingValueAfterNextThrowsNoSuchElementException()
+    {
+        addTwoElements(testSet);
+        testSet.add(MISSING_VALUE);
+
+        final IntHashSet.IntIterator iterator = testSet.iterator();
+        iterator.nextValue();
+        iterator.nextValue();
+        assertEquals(MISSING_VALUE, iterator.nextValue());
+        assertThrows(NoSuchElementException.class, iterator::nextValue);
+
+        iterator.remove();
+
+        assertEquals(2, testSet.size());
+        assertFalse(testSet.contains(MISSING_VALUE));
+    }
+
+    @Test
     void clearRemovesAllElementsOfTheSet()
     {
         addTwoElements(testSet);
