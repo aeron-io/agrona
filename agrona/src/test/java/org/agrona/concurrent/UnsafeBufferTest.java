@@ -345,4 +345,47 @@ class UnsafeBufferTest extends MutableDirectBufferTests
         assertEquals(0, buffer.wrapAdjustment());
     }
 
+    @Test
+    void shouldBoundsCheckPrimitiveAccessAtEndOfBuffer()
+    {
+        assumeTrue(UnsafeBuffer.SHOULD_BOUNDS_CHECK, "bounds check disabled!");
+
+        final UnsafeBuffer buffer = new UnsafeBuffer(new byte[8]);
+
+        buffer.putLong(0, Long.MAX_VALUE);
+        assertEquals(Long.MAX_VALUE, buffer.getLong(0));
+        buffer.putInt(4, Integer.MAX_VALUE);
+        assertEquals(Integer.MAX_VALUE, buffer.getInt(4));
+        buffer.putShort(6, Short.MAX_VALUE);
+        assertEquals(Short.MAX_VALUE, buffer.getShort(6));
+        buffer.putByte(7, Byte.MAX_VALUE);
+        assertEquals(Byte.MAX_VALUE, buffer.getByte(7));
+
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.getLong(1));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.putLong(1, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.getInt(5));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.putInt(5, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.getShort(7));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.putShort(7, (short)0));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.getByte(8));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.putByte(8, (byte)0));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.getLong(-1));
+        assertThrows(IndexOutOfBoundsException.class, () -> buffer.getLong(Integer.MAX_VALUE));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { Integer.MIN_VALUE, -1 })
+    void shouldNotWrapWithNegativeLength(final int length)
+    {
+        assumeTrue(UnsafeBuffer.SHOULD_BOUNDS_CHECK, "bounds check disabled!");
+
+        final UnsafeBuffer buffer = new UnsafeBuffer();
+        assertThrowsExactly(IndexOutOfBoundsException.class, () -> buffer.wrap(0, length));
+        assertThrowsExactly(IndexOutOfBoundsException.class, () -> new UnsafeBuffer(0, length));
+
+        final DirectBuffer source = mock(DirectBuffer.class);
+        when(source.capacity()).thenReturn(length);
+        assertThrowsExactly(IndexOutOfBoundsException.class, () -> buffer.wrap(source));
+        assertThrowsExactly(IndexOutOfBoundsException.class, () -> new UnsafeBuffer(source));
+    }
 }

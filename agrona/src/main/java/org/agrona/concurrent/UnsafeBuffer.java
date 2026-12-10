@@ -274,7 +274,13 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     @Override
     public void wrap(final DirectBuffer buffer)
     {
-        capacity = buffer.capacity();
+        final int bufferCapacity = buffer.capacity();
+        if (SHOULD_BOUNDS_CHECK && bufferCapacity < 0)
+        {
+            throw new IndexOutOfBoundsException("negative capacity: " + bufferCapacity);
+        }
+
+        capacity = bufferCapacity;
         addressOffset = buffer.addressOffset();
         wrapAdjustment = buffer.wrapAdjustment();
 
@@ -325,6 +331,11 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     @Override
     public void wrap(final long address, final int length)
     {
+        if (SHOULD_BOUNDS_CHECK && length < 0)
+        {
+            throw new IndexOutOfBoundsException("negative length: " + length);
+        }
+
         capacity = length;
         addressOffset = address;
         byteArray = null;
@@ -393,7 +404,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getLongVolatile(byteArray, addressOffset + index);
@@ -407,7 +418,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         UnsafeApi.putLongVolatile(byteArray, addressOffset + index, value);
@@ -421,7 +432,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getLongAcquire(byteArray, addressOffset + index);
@@ -444,7 +455,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         UnsafeApi.putLongRelease(byteArray, addressOffset + index, value);
@@ -467,7 +478,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getAndAddLongRelease(byteArray, addressOffset + index, increment);
@@ -481,7 +492,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         UnsafeApi.putLongOpaque(byteArray, addressOffset + index, value);
@@ -495,7 +506,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getLongOpaque(byteArray, addressOffset + index);
@@ -509,7 +520,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         final long oldValue = UnsafeApi.getLongOpaque(byteArray, addressOffset + index);
@@ -526,7 +537,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.compareAndSetLong(byteArray, addressOffset + index, expectedValue, updateValue);
@@ -540,7 +551,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.compareAndExchangeLong(byteArray, addressOffset + index, expectedValue, updateValue);
@@ -555,7 +566,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getAndSetLong(byteArray, addressOffset + index, value);
@@ -569,7 +580,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_LONG);
+            boundsCheckPrimitive(index, SIZE_OF_LONG);
         }
 
         return UnsafeApi.getAndAddLong(byteArray, addressOffset + index, delta);
@@ -583,7 +594,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getIntVolatile(byteArray, addressOffset + index);
@@ -597,7 +608,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         UnsafeApi.putIntVolatile(byteArray, addressOffset + index, value);
@@ -611,7 +622,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getIntAcquire(byteArray, addressOffset + index);
@@ -634,7 +645,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         UnsafeApi.putIntRelease(byteArray, addressOffset + index, value);
@@ -657,7 +668,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getAndAddIntRelease(byteArray, addressOffset + index, increment);
@@ -672,7 +683,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         UnsafeApi.putIntOpaque(byteArray, addressOffset + index, value);
@@ -686,7 +697,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getIntOpaque(byteArray, addressOffset + index);
@@ -700,7 +711,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         final int oldValue = UnsafeApi.getIntOpaque(byteArray, addressOffset + index);
@@ -717,7 +728,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.compareAndSetInt(byteArray, addressOffset + index, expectedValue, updateValue);
@@ -731,7 +742,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.compareAndExchangeInt(byteArray, addressOffset + index, expectedValue, updateValue);
@@ -745,7 +756,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getAndSetInt(byteArray, addressOffset + index, value);
@@ -759,7 +770,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_INT);
+            boundsCheckPrimitive(index, SIZE_OF_INT);
         }
 
         return UnsafeApi.getAndAddInt(byteArray, addressOffset + index, delta);
@@ -773,7 +784,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_SHORT);
+            boundsCheckPrimitive(index, SIZE_OF_SHORT);
         }
 
         return UnsafeApi.getShortVolatile(byteArray, addressOffset + index);
@@ -787,7 +798,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_SHORT);
+            boundsCheckPrimitive(index, SIZE_OF_SHORT);
         }
 
         UnsafeApi.putShortVolatile(byteArray, addressOffset + index, value);
@@ -801,7 +812,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_BYTE);
+            boundsCheckPrimitive(index, SIZE_OF_BYTE);
         }
 
         return UnsafeApi.getByteVolatile(byteArray, addressOffset + index);
@@ -815,7 +826,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_BYTE);
+            boundsCheckPrimitive(index, SIZE_OF_BYTE);
         }
 
         UnsafeApi.putByteVolatile(byteArray, addressOffset + index, value);
@@ -829,7 +840,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_CHAR);
+            boundsCheckPrimitive(index, SIZE_OF_CHAR);
         }
 
         return UnsafeApi.getCharVolatile(byteArray, addressOffset + index);
@@ -843,7 +854,7 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
     {
         if (SHOULD_BOUNDS_CHECK)
         {
-            boundsCheck0(index, SIZE_OF_CHAR);
+            boundsCheckPrimitive(index, SIZE_OF_CHAR);
         }
 
         UnsafeApi.putCharVolatile(byteArray, addressOffset + index, value);
@@ -870,6 +881,15 @@ public class UnsafeBuffer extends AbstractMutableDirectBuffer implements AtomicB
         if (SHOULD_BOUNDS_CHECK)
         {
             boundsCheck0(index, length);
+        }
+    }
+
+    @Override
+    protected final void ensureCapacityPrimitive(final int index, final int size)
+    {
+        if (SHOULD_BOUNDS_CHECK)
+        {
+            boundsCheckPrimitive(index, size);
         }
     }
 }
