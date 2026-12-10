@@ -541,7 +541,7 @@ public final class SystemUtil
             c = propertyValue.charAt(length - 2);
             if (!Character.isDigit(c))
             {
-                if (--suffixIndex <= 0)
+                if (--suffixIndex <= 0 || c == 's' || c == 'S')
                 {
                     throwInvalidDurationFormat(propertyName, propertyValue);
                 }
