@@ -23,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
 import java.io.IOException;
 import java.nio.MappedByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -333,5 +334,21 @@ class IoUtilTest
         assertFalse(Files.exists(rootLink, LinkOption.NOFOLLOW_LINKS));
         assertTrue(Files.exists(outsideFile));
         verifyNoInteractions(errorHandler);
+    }
+
+    @Test
+    void createEmptyFileShouldCreateFileWithoutParentDirectory() throws IOException
+    {
+        final File file = new File("agrona-create-empty-file-" + System.nanoTime() + ".dat");
+        assertNull(file.getParentFile());
+
+        try (FileChannel channel = IoUtil.createEmptyFile(file, 1024))
+        {
+            assertEquals(1024, channel.size());
+        }
+        finally
+        {
+            IoUtil.deleteIfExists(file);
+        }
     }
 }

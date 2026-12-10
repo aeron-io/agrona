@@ -276,7 +276,11 @@ public final class IoUtil
      */
     public static FileChannel createEmptyFile(final File file, final long length, final boolean fillWithZeros)
     {
-        ensureDirectoryExists(file.getParentFile(), file.getParent());
+        final File parentDir = file.getParentFile();
+        if (null != parentDir)
+        {
+            ensureDirectoryExists(parentDir, file.getParent());
+        }
 
         FileChannel templateFile = null;
         try
