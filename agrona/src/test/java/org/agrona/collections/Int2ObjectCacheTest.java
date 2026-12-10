@@ -22,9 +22,11 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
@@ -812,5 +814,58 @@ class Int2ObjectCacheTest
         assertFalse(longKeys.equals(cache));
         assertFalse(cache.equals(stringKeys));
         assertFalse(stringKeys.equals(cache));
+    }
+
+    @Test
+    void entrySetToArrayShouldCopyEachEntry()
+    {
+        cache.put(1, "one");
+        cache.put(2, "two");
+        cache.put(3, "three");
+
+        final Set<Map.Entry<Integer, String>> expected =
+            Set.of(Map.entry(1, "one"), Map.entry(2, "two"), Map.entry(3, "three"));
+
+        final Object[] entries = cache.entrySet().toArray();
+        assertEquals(expected, new HashSet<>(Arrays.asList(entries)));
+
+        final List<Map.Entry<Integer, String>> list = new ArrayList<>(cache.entrySet());
+        assertEquals(expected, new HashSet<>(list));
+        assertThrows(UnsupportedOperationException.class, () -> list.get(0).setValue("four"));
+    }
+
+    @Test
+    void entrySetToArrayTypedShouldCopyEachEntryAndSetTheElementAfterTheLastToNull()
+    {
+        cache.put(1, "one");
+        cache.put(2, "two");
+
+        final Map.Entry<?, ?>[] array = new Map.Entry<?, ?>[3];
+        array[2] = Map.entry(3, "three");
+
+        final Map.Entry<?, ?>[] result = cache.entrySet().toArray(array);
+
+        assertSame(array, result);
+        assertEquals(
+            Set.of(Map.entry(1, "one"), Map.entry(2, "two")), new HashSet<>(Arrays.asList(result[0], result[1])));
+        assertNull(result[2]);
+    }
+
+    @Test
+    void entriesShouldEqualAndHashLikeOtherMapEntries()
+    {
+        cache.put(1, "one");
+        cache.put(2, "two");
+
+        for (final Map.Entry<Integer, String> entry : cache.entrySet())
+        {
+            final Map.Entry<Integer, String> same = Map.entry(entry.getKey(), entry.getValue());
+            assertEquals(same, entry);
+            assertEquals(entry, same);
+            assertEquals(same.hashCode(), entry.hashCode());
+        }
+
+        assertEquals(cache.hashCode(), cache.entrySet().hashCode());
+        assertEquals(Map.of(1, "one", 2, "two").entrySet().hashCode(), cache.entrySet().hashCode());
     }
 }
