@@ -47,7 +47,7 @@ description. (https://github.com/aeron-io/agrona/pull/400[#400])
 buffer for `CountersReader` constructor.
 * **[Java]** Replace a custom index check with `java.util.Objects.checkIndex(int, int)` in `IntArrayList`.
 * **[Java]** Carve out `IntArrayList#addInt` fast path. (https://github.com/aeron-io/agrona/pull/393[#393])
-* **[Java]** Upgrade to `Gradle` 9.9.3.
+* **[Java]** Upgrade to `Gradle` 9.9.4.
 
 == 2.7.2 (2026-11-23)
 
