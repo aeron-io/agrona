@@ -609,6 +609,25 @@ abstract class DirectBufferDataInputTest
     }
 
     @Test
+    void shouldReadUtfWithNullAndSupplementaryCharacters() throws Throwable
+    {
+        final String value = "a\u0000b\uD83D\uDE00c";
+        final UnsafeBuffer buffer = toUnsafeBuffer(
+            (out) ->
+            {
+                out.writeUTF(value);
+                out.writeInt(42);
+            });
+
+        final DirectBufferDataInput dataInput = new DirectBufferDataInput(buffer);
+        dataInput.byteOrder(byteOrder());
+
+        assertEquals(value, dataInput.readUTF());
+        assertEquals(42, dataInput.readInt());
+        assertEquals(0, dataInput.remaining());
+    }
+
+    @Test
     void shouldThrowWhenCannotReadSizeOfUtfString() throws Throwable
     {
         final UnsafeBuffer buffer = toUnsafeBuffer((out) -> {});

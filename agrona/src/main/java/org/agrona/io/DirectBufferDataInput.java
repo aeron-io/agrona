@@ -374,6 +374,10 @@ public class DirectBufferDataInput implements DataInput
 
     /**
      * {@inheritDoc}
+     * <p>
+     * Decodes the modified UTF-8 written by {@link java.io.DataOutput#writeUTF(String)}, which encodes the null
+     * character in two bytes and a supplementary character as two three-byte surrogates. Bytes which are not modified
+     * UTF-8, such as standard UTF-8 with four-byte sequences, are decoded as standard UTF-8.
      */
     @Override
     public String readUTF() throws EOFException
@@ -382,10 +386,14 @@ public class DirectBufferDataInput implements DataInput
         final int size = readUnsignedShort();
 
         boundsCheck0(size);
-        final String stringUtf8 = buffer.getStringWithoutLengthUtf8(position, size);
+        String value = getStringWithoutLengthModifiedUtf8(position, size);
+        if (null == value)
+        {
+            value = buffer.getStringWithoutLengthUtf8(position, size);
+        }
 
         position += size;
-        return stringUtf8;
+        return value;
     }
 
     /**
@@ -440,6 +448,58 @@ public class DirectBufferDataInput implements DataInput
         position += bytesRead + BitUtil.SIZE_OF_INT;
 
         return bytesRead;
+    }
+
+    private String getStringWithoutLengthModifiedUtf8(final int offset, final int length)
+    {
+        final char[] chars = new char[length];
+        final int limit = offset + length;
+        int charCount = 0;
+        int i = offset;
+
+        while (i < limit)
+        {
+            final int b = buffer.getByte(i) & 0xFF;
+            switch (b >> 4)
+            {
+                case 0, 1, 2, 3, 4, 5, 6, 7 ->
+                {
+                    chars[charCount++] = (char)b;
+                    i++;
+                }
+                case 12, 13 ->
+                {
+                    if (i + 2 > limit || !isContinuationByte(i + 1))
+                    {
+                        return null;
+                    }
+                    chars[charCount++] = (char)(((b & 0x1F) << 6) | (buffer.getByte(i + 1) & 0x3F));
+                    i += 2;
+                }
+                case 14 ->
+                {
+                    if (i + 3 > limit || !isContinuationByte(i + 1) || !isContinuationByte(i + 2))
+                    {
+                        return null;
+                    }
+                    chars[charCount++] = (char)(((b & 0x0F) << 12) |
+                        ((buffer.getByte(i + 1) & 0x3F) << 6) |
+                        (buffer.getByte(i + 2) & 0x3F));
+                    i += 3;
+                }
+                default ->
+                {
+                    return null;
+                }
+            }
+        }
+
+        return new String(chars, 0, charCount);
+    }
+
+    private boolean isContinuationByte(final int index)
+    {
+        return (buffer.getByte(index) & 0xC0) == 0x80;
     }
 
     private void boundsCheck0(final int requestedReadBytes) throws EOFException
