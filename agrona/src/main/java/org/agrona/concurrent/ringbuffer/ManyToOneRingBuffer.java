@@ -507,13 +507,13 @@ public final class ManyToOneRingBuffer implements RingBuffer
         int writeIndex;
         while (true)
         {
-            final int availableCapacity = capacity - (int)(tail - head);
+            final long availableCapacity = capacity - (tail - head);
 
             if (requiredCapacity > availableCapacity)
             {
                 head = buffer.getLongVolatile(headPositionIndex);
 
-                if (requiredCapacity > (capacity - (int)(tail - head)))
+                if (requiredCapacity > (capacity - (tail - head)))
                 {
                     return INSUFFICIENT_CAPACITY;
                 }
