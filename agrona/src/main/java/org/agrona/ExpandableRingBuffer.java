@@ -210,7 +210,7 @@ public class ExpandableRingBuffer
             throw new IllegalArgumentException("required capacity <= 0 : " + requiredCapacity);
         }
 
-        final int newCapacity = BitUtil.findNextPositivePowerOfTwo(requiredCapacity);
+        final int newCapacity = 0 == requiredCapacity ? 0 : BitUtil.findNextPositivePowerOfTwo(requiredCapacity);
         if (newCapacity < 0)
         {
             throw new IllegalArgumentException("invalid required capacity: " + requiredCapacity);
