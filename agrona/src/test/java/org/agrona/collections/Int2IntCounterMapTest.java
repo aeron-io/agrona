@@ -444,4 +444,19 @@ class Int2IntCounterMapTest
         assertEquals(7, map.resizeThreshold());
         assertEquals(5, map.size());
     }
+
+    @Test
+    void shouldRemoveKeyMappingWhenDecrementingBackToInitialValue()
+    {
+        for (int i = 0; i <= 255; i++)
+        {
+            assertEquals(1, map.incrementAndGet(i));
+        }
+        final int deleteKey = Byte.MAX_VALUE;
+
+        assertEquals(INITIAL_VALUE, map.decrementAndGet(deleteKey));
+        assertEquals(255, map.size());
+        assertFalse(map.containsKey(deleteKey));
+        assertEquals(INITIAL_VALUE, map.get(deleteKey));
+    }
 }
