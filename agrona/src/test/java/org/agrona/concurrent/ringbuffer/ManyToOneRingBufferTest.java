@@ -860,6 +860,28 @@ class ManyToOneRingBufferTest
         assertEquals(0, ringBuffer.read((msgTypeId, buffer, index, length) -> fail()));
     }
 
+    @Test
+    void shouldNotClaimFromFullBufferWhenStalledProducerStoresStaleHeadCache()
+    {
+        final UnsafeBuffer buffer = new UnsafeBuffer(allocateDirect(TOTAL_BUFFER_LENGTH));
+        final ManyToOneRingBuffer ringBuffer = new ManyToOneRingBuffer(buffer);
+
+        // A producer reads the head to refresh the cache, then stalls.
+        final long staleHead = 0;
+
+        // Meanwhile other producers and the consumer pass more than 2 GiB through the buffer, and fill it again.
+        // Any amount over 2 GiB will do; the smallest is 2 GiB and 8 bytes.
+        final long head = staleHead + (1L << 31) + ALIGNMENT;
+        buffer.putLong(HEAD_COUNTER_INDEX, head);
+        buffer.putLong(TAIL_COUNTER_INDEX, head + CAPACITY);
+
+        // The producer resumes and stores the head it read.
+        buffer.putLong(HEAD_COUNTER_CACHE_INDEX, staleHead);
+
+        // A stale head cache should only make the buffer look fuller.
+        assertEquals(INSUFFICIENT_CAPACITY, ringBuffer.tryClaim(MSG_TYPE_ID, SIZE_OF_LONG));
+    }
+
     private void testAlreadyCommitted(final IntConsumer action)
     {
         final int index = HEADER_LENGTH;
