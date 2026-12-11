@@ -390,9 +390,12 @@ public class DirectBufferDataInput implements DataInput
      * {@link #byteOrder(ByteOrder)}.
      *
      * @return the String as represented by the ASCII encoded bytes.
+     * @throws IndexOutOfBoundsException if the length prefix or the string extends beyond the wrapped length.
      */
     public String readStringUTF8()
     {
+        boundsCheckString();
+
         // We can't rely on the length of the string to determine the position
         // increment. So first load the length of the utf string, and use this value
         // to safely increment the position.
@@ -411,9 +414,12 @@ public class DirectBufferDataInput implements DataInput
      * {@link #byteOrder(ByteOrder)}
      *
      * @return the String as represented by the ASCII encoded bytes.
+     * @throws IndexOutOfBoundsException if the length prefix or the string extends beyond the wrapped length.
      */
     public String readStringAscii()
     {
+        boundsCheckString();
+
         final String stringAscii = buffer.getStringAscii(position, byteOrder);
 
         position += stringAscii.length() + BitUtil.SIZE_OF_INT;
@@ -427,9 +433,12 @@ public class DirectBufferDataInput implements DataInput
      *
      * @param appendable to append the chars to.
      * @return the number of bytes copied.
+     * @throws IndexOutOfBoundsException if the length prefix or the string extends beyond the wrapped length.
      */
     public int readStringAscii(final Appendable appendable)
     {
+        boundsCheckString();
+
         final int bytesRead = buffer.getStringAscii(position, appendable, byteOrder);
         position += bytesRead + BitUtil.SIZE_OF_INT;
 
@@ -443,6 +452,24 @@ public class DirectBufferDataInput implements DataInput
         {
             throw new EOFException(
                 "position=" + position + " requestedReadBytes=" + requestedReadBytes + " capacity=" + length);
+        }
+    }
+
+    private void boundsCheckString()
+    {
+        final int remaining = remaining();
+        if (remaining < BitUtil.SIZE_OF_INT)
+        {
+            throw new IndexOutOfBoundsException(
+                "position=" + position + " requestedReadBytes=" + BitUtil.SIZE_OF_INT + " capacity=" + length);
+        }
+
+        final int stringLength = buffer.getInt(position, byteOrder);
+        if (stringLength < 0 || stringLength > remaining - BitUtil.SIZE_OF_INT)
+        {
+            throw new IndexOutOfBoundsException(
+                "position=" + position + " requestedReadBytes=" + (BitUtil.SIZE_OF_INT + (long)stringLength) +
+                " capacity=" + length);
         }
     }
 
