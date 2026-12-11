@@ -124,6 +124,27 @@ class DirectBufferDataInputAgronaTest extends DirectBufferDataInputTest
     }
 
     @Test
+    void shouldThrowWhenStringExtendsBeyondWrappedLength()
+    {
+        final ExpandableArrayBuffer buffer = new ExpandableArrayBuffer();
+        final int bytesWritten = buffer.putStringAscii(0, "abcdef");
+        buffer.putStringAscii(bytesWritten, "ghi");
+
+        for (final int length : new int[]{ 2, bytesWritten - 1 })
+        {
+            final DirectBufferDataInput dataInput = new DirectBufferDataInput(buffer, 0, length);
+            dataInput.byteOrder(ByteOrder.LITTLE_ENDIAN);
+            final StringBuilder appendable = new StringBuilder();
+
+            assertThrows(IndexOutOfBoundsException.class, dataInput::readStringAscii);
+            assertThrows(IndexOutOfBoundsException.class, () -> dataInput.readStringAscii(appendable));
+            assertThrows(IndexOutOfBoundsException.class, dataInput::readStringUTF8);
+            assertEquals("", appendable.toString());
+            assertEquals(length, dataInput.remaining());
+        }
+    }
+
+    @Test
     void shouldReadAsciiStringIntoAppendable()
     {
         final ExpandableArrayBuffer buffer = new ExpandableArrayBuffer();
