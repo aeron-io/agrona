@@ -19,6 +19,7 @@ import org.agrona.BitUtil;
 import org.agrona.DirectBuffer;
 
 import java.io.DataInput;
+import java.io.DataInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteOrder;
@@ -376,16 +377,9 @@ public class DirectBufferDataInput implements DataInput
      * {@inheritDoc}
      */
     @Override
-    public String readUTF() throws EOFException
+    public String readUTF() throws IOException
     {
-        boundsCheck0(BitUtil.SIZE_OF_SHORT);
-        final int size = readUnsignedShort();
-
-        boundsCheck0(size);
-        final String stringUtf8 = buffer.getStringWithoutLengthUtf8(position, size);
-
-        position += size;
-        return stringUtf8;
+        return DataInputStream.readUTF(this);
     }
 
     /**

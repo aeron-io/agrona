@@ -62,4 +62,23 @@ class DirectBufferDataInputJDKTest extends DirectBufferDataInputTest
 
         assertEquals("zażółć gęślą jaźń北查爾斯頓", dataInput.readStringUTF8());
     }
+
+    @Test
+    void shouldReadUtfWithNullAndSupplementaryCharacters() throws Throwable
+    {
+        final String value = "a\u0000b\uD83D\uDE00c";
+        final UnsafeBuffer buffer = toUnsafeBuffer(
+            (out) ->
+            {
+                out.writeUTF(value);
+                out.writeInt(42);
+            });
+
+        final DirectBufferDataInput dataInput = new DirectBufferDataInput(buffer);
+        dataInput.byteOrder(ByteOrder.BIG_ENDIAN);
+
+        assertEquals(value, dataInput.readUTF());
+        assertEquals(42, dataInput.readInt());
+        assertEquals(0, dataInput.remaining());
+    }
 }
