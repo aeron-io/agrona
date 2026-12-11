@@ -5,10 +5,42 @@
 === New & Noteworthy
 
 * Add charset support to `ErrorLogReader`. (https://github.com/aeron-io/agrona/pull/407[#407])
+
 * *[Breaking]* Change return type on the `MutableInteger.setAndGet` to `int` instead of `long`.
+
+* *[Breaking]* `DirectBufferDataInput.readUTF` now throws `IOException`, i.e. it matches method signature of
+`java.io.DataInput.readUTF` that it implements.
 
 === Changelog
 
+* **[Java]** Decode the modified UTF-8 written by `DataOutput.writeUTF` in `DirectBufferDataInput.readUTF`.
+(https://github.com/aeron-io/agrona/pull/436[#436])
+* **[Java]** Check ``ManyToOneRingBuffer``'s available capacity in 64 bits.
+(https://github.com/aeron-io/agrona/pull/439[#439])
+* **[Java]** Label prettyHexDump rows past the first 64 KiB from the start of the dump, like the rows before them.
+(https://github.com/aeron-io/agrona/pull/438[#438])
+* **[Java]** Give ExpandableRingBuffer a capacity of 0 when it is reset to a required capacity of 0.
+(https://github.com/aeron-io/agrona/pull/437[#437])
+* **[Java]** Reject a doubled s suffix in SystemUtil.parseDuration. (https://github.com/aeron-io/agrona/pull/435[#435])
+* **[Java]** Release the key when Object2IntCounterMap removes an entry.
+(https://github.com/aeron-io/agrona/pull/434[#434])
+* **[Java]** Create the file in IoUtil.createEmptyFile when it has no parent directory.
+(https://github.com/aeron-io/agrona/pull/432[#432])
+* **[Java]** Let ``IntHashSet``'s iterator remove the last value after next() has thrown `NoSuchElementException`.
+(https://github.com/aeron-io/agrona/pull/433[#433])
+* **[Java]** Use JIT intrinsic for primitive buffer bounds checks. (https://github.com/aeron-io/agrona/pull/425[#425])
+* **[Java]** Copy entries in `Int2ObjectCache.entrySet().toArray()` and give its entries `equals` and `hashCode`.
+(https://github.com/aeron-io/agrona/pull/428[#428])
+* **[Java]** Clear `IntHashSet` and `ObjectHashSet` when removeAll is given the set itself.
+(https://github.com/aeron-io/agrona/pull/430[#430])
+* **[Java]** Check the `Long2ObjectCache` total capacity against the max array size.
+(https://github.com/aeron-io/agrona/pull/431[#431])
+* **[Java]** Return false and NULL_DEADLINE from DeadlineTimerWheel.cancelTimer and deadline for a negative timerId. (#427)
+* **[Java]** Return false from Int2ObjectHashMap, Int2ObjectCache and Object2IntHashMap equals when the other map can't look up their keys. (#424)
+* **[Java]** Begin a message at the start of an empty ExpandableRingBuffer instead of expanding it. (#422)
+* **[Java]** Make Int2NullableObjectHashMap.equals check that the other map has a key it maps to null. (#423)
+* **[Java]** Return true from Int2NullableObjectHashMap.keySet().remove for a key mapped to null. (#418)
+* **[Java]** Set the element after the last to null in IntHashSet.toArray(T[]). (#420)
 * **[Java]** Fix `DeadlineTimerWheel` expiring a timer scheduled from the handler a revolution late.
 (https://github.com/aeron-io/agrona/pull/414[#414])
 * **[Java]** Fix `AgentRunner` close handling on termination exceptions.
@@ -48,6 +80,7 @@ buffer for `CountersReader` constructor.
 * **[Java]** Replace a custom index check with `java.util.Objects.checkIndex(int, int)` in `IntArrayList`.
 * **[Java]** Carve out `IntArrayList#addInt` fast path. (https://github.com/aeron-io/agrona/pull/393[#393])
 * **[Java]** Upgrade to `Gradle` 9.9.4.
+* **[Java]** Upgrade to `Checkstyle` 14.5.0.
 
 == 2.7.2 (2026-11-23)
 
