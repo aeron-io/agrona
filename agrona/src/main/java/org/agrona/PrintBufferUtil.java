@@ -437,7 +437,7 @@ public final class PrintBufferUtil
             {
                 final int rowStartIndex = (row << 4) + offset;
 
-                appendHexDumpRowPrefix(dump, row, rowStartIndex);
+                appendHexDumpRowPrefix(dump, row);
 
                 final int rowEndIndex = rowStartIndex + 16;
                 for (int j = rowStartIndex; j < rowEndIndex; j++)
@@ -459,7 +459,7 @@ public final class PrintBufferUtil
             if (remainder != 0)
             {
                 final int rowStartIndex = (fullRows << 4) + offset;
-                appendHexDumpRowPrefix(dump, fullRows, rowStartIndex);
+                appendHexDumpRowPrefix(dump, fullRows);
 
                 final int rowEndIndex = rowStartIndex + remainder;
                 for (int j = rowStartIndex; j < rowEndIndex; j++)
@@ -483,7 +483,7 @@ public final class PrintBufferUtil
                 .append("+--------+-------------------------------------------------+----------------+");
         }
 
-        static void appendHexDumpRowPrefix(final StringBuilder dump, final int row, final int rowStartIndex)
+        static void appendHexDumpRowPrefix(final StringBuilder dump, final int row)
         {
             if (row < HEXDUMP_ROW_PREFIXES.length)
             {
@@ -492,7 +492,7 @@ public final class PrintBufferUtil
             else
             {
                 dump.append(NEWLINE);
-                dump.append(Long.toHexString(rowStartIndex & 0xFFFFFFFFL | 0x100000000L));
+                dump.append(Long.toHexString((long)row << 4 & 0xFFFFFFFFL | 0x100000000L));
                 dump.setCharAt(dump.length() - 9, '|');
                 dump.append('|');
             }

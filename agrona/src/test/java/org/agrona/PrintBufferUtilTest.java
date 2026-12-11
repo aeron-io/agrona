@@ -118,4 +118,19 @@ class PrintBufferUtilTest
         expected = expected.replace("\n", System.lineSeparator());
         assertEquals(expected, PrintBufferUtil.prettyHexDump(buffer));
     }
+
+    @Test
+    void shouldNumberRowsRelativeToOffsetBeyondFirst64KiB()
+    {
+        final int offset = 8;
+        final int length = 65536 + 24;
+        final DirectBuffer buffer = new UnsafeBuffer(new byte[offset + length]);
+
+        final String[] lines = PrintBufferUtil.prettyHexDump(buffer, offset, length).split(System.lineSeparator());
+
+        // three header lines precede the rows and the row prefix table covers the first 4096 rows
+        assertEquals("|0000fff0|", lines[3 + 4095].substring(0, 10));
+        assertEquals("|00010000|", lines[3 + 4096].substring(0, 10));
+        assertEquals("|00010010|", lines[3 + 4097].substring(0, 10));
+    }
 }
