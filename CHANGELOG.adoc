@@ -81,6 +81,7 @@ buffer for `CountersReader` constructor.
 * **[Java]** Carve out `IntArrayList#addInt` fast path. (https://github.com/aeron-io/agrona/pull/393[#393])
 * **[Java]** Upgrade to `Gradle` 9.9.4.
 * **[Java]** Upgrade to `Checkstyle` 14.5.0.
+* **[Java]** Upgrade to `Mockito` 5.25.0.
 
 == 2.7.2 (2026-11-23)
 
