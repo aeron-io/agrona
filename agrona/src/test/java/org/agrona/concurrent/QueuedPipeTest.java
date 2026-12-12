@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -90,6 +91,17 @@ class QueuedPipeTest
         final Integer removedValue = queue.remove();
         assertThat(removedValue, is(testValue));
         assertThat(queue.size(), is(0));
+    }
+
+    @ParameterizedTest
+    @MethodSource("data")
+    void shouldOnlyReportChangeFromAddAllWhenElementsAreAdded(final QueuedPipe<Integer> queue)
+    {
+        assertFalse(queue.addAll(List.of()));
+        assertThat(queue.size(), is(0));
+
+        assertTrue(queue.addAll(List.of(1, 2, 3)));
+        assertThat(queue.size(), is(3));
     }
 
     @ParameterizedTest
