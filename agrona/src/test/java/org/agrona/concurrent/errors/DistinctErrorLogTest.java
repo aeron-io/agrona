@@ -23,6 +23,7 @@ import org.agrona.concurrent.UnsafeBuffer;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -233,6 +234,66 @@ class DistinctErrorLogTest
     }
 
     @ParameterizedTest
+    @ValueSource(ints = { 0, 1 })
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void shouldSummariseObservationsOfErrorWhoseCausesLoopBack(final int loopBackIndex)
+    {
+        final long timestampOne = 7;
+        final long timestampTwo = 10;
+        final int offset = 0;
+
+        when(clock.time()).thenReturn(timestampOne).thenReturn(timestampTwo);
+
+        for (int i = 0; i < 2; i++)
+        {
+            assertTrue(log.record(errorWithCausesLoopingBackTo(loopBackIndex)));
+        }
+
+        final InOrder inOrder = inOrder(buffer);
+        inOrder.verify(buffer).putBytes(eq(offset + ENCODED_ERROR_OFFSET), any(byte[].class));
+        inOrder.verify(buffer).putLong(offset + FIRST_OBSERVATION_TIMESTAMP_OFFSET, timestampOne);
+        inOrder.verify(buffer).putIntRelease(eq(offset + LENGTH_OFFSET), anyInt());
+        inOrder.verify(buffer).getAndAddInt(offset + OBSERVATION_COUNT_OFFSET, 1);
+        inOrder.verify(buffer).putLongRelease(offset + LAST_OBSERVATION_TIMESTAMP_OFFSET, timestampOne);
+
+        inOrder.verify(buffer).getAndAddInt(offset + OBSERVATION_COUNT_OFFSET, 1);
+        inOrder.verify(buffer).putLongRelease(offset + LAST_OBSERVATION_TIMESTAMP_OFFSET, timestampTwo);
+    }
+
+    @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void shouldRecordTwoDistinctObservationsWhenCausesLoopBackToDifferentErrors()
+    {
+        final long timestampOne = 7;
+        final long timestampTwo = 10;
+        final int offset = 0;
+
+        when(clock.time()).thenReturn(timestampOne).thenReturn(timestampTwo);
+
+        for (int i = 0; i < 2; i++)
+        {
+            assertTrue(log.record(errorWithCausesLoopingBackTo(i)));
+        }
+
+        final ArgumentCaptor<Integer> lengthArg = ArgumentCaptor.forClass(Integer.class);
+
+        final InOrder inOrder = inOrder(buffer);
+        inOrder.verify(buffer).putBytes(eq(offset + ENCODED_ERROR_OFFSET), any(byte[].class));
+        inOrder.verify(buffer).putLong(offset + FIRST_OBSERVATION_TIMESTAMP_OFFSET, timestampOne);
+        inOrder.verify(buffer).putIntRelease(eq(offset + LENGTH_OFFSET), lengthArg.capture());
+        inOrder.verify(buffer).getAndAddInt(offset + OBSERVATION_COUNT_OFFSET, 1);
+        inOrder.verify(buffer).putLongRelease(offset + LAST_OBSERVATION_TIMESTAMP_OFFSET, timestampOne);
+
+        final int recordTwoOffset = BitUtil.align(lengthArg.getValue(), RECORD_ALIGNMENT);
+
+        inOrder.verify(buffer).putBytes(eq(recordTwoOffset + ENCODED_ERROR_OFFSET), any(byte[].class));
+        inOrder.verify(buffer).putLong(recordTwoOffset + FIRST_OBSERVATION_TIMESTAMP_OFFSET, timestampTwo);
+        inOrder.verify(buffer).putIntRelease(eq(recordTwoOffset + LENGTH_OFFSET), anyInt());
+        inOrder.verify(buffer).getAndAddInt(recordTwoOffset + OBSERVATION_COUNT_OFFSET, 1);
+        inOrder.verify(buffer).putLongRelease(recordTwoOffset + LAST_OBSERVATION_TIMESTAMP_OFFSET, timestampTwo);
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = { 0, 24 })
     void shouldExitEarlyWhenInsufficientSpaceToRecordAnyInformation(final int capacity)
     {
@@ -387,6 +448,18 @@ class DistinctErrorLogTest
         inOrder.verify(buffer).putBytes(eq(offset + ENCODED_ERROR_OFFSET), eq(encodedError));
         inOrder.verify(buffer).putLong(offset + FIRST_OBSERVATION_TIMESTAMP_OFFSET, timestamp);
         inOrder.verify(buffer).putIntRelease(offset + LENGTH_OFFSET, length);
+    }
+
+    private static Exception errorWithCausesLoopingBackTo(final int loopBackIndex)
+    {
+        final IllegalStateException error = new IllegalStateException("error");
+        final RuntimeException causeOne = new RuntimeException("cause one");
+        final RuntimeException causeTwo = new RuntimeException("cause two");
+        error.initCause(causeOne);
+        causeOne.initCause(causeTwo);
+        causeTwo.initCause(0 == loopBackIndex ? error : causeOne);
+
+        return error;
     }
 
     static class TestEvent extends RuntimeException

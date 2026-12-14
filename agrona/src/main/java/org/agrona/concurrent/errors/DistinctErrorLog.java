@@ -199,9 +199,12 @@ public final class DistinctErrorLog
         return existingObservation;
     }
 
-    @SuppressWarnings("FinalParameters")
-    private static boolean equals(Throwable lhs, Throwable rhs)
+    private static boolean equals(final Throwable lhsRoot, final Throwable rhsRoot)
     {
+        Throwable lhs = lhsRoot;
+        Throwable rhs = rhsRoot;
+        int depth = 0;
+
         while (true)
         {
             if (lhs == rhs)
@@ -215,6 +218,7 @@ public final class DistinctErrorLog
             {
                 lhs = lhs.getCause();
                 rhs = rhs.getCause();
+                depth++;
 
                 if (null == lhs && null == rhs)
                 {
@@ -222,12 +226,40 @@ public final class DistinctErrorLog
                 }
                 else if (null != lhs && null != rhs)
                 {
-                    continue;
+                    // A cause chain can loop back on itself, so stop once either chain returns to an earlier cause.
+                    final int lhsIndex = causeIndex(lhsRoot, lhs, depth);
+                    final int rhsIndex = causeIndex(rhsRoot, rhs, depth);
+
+                    if (lhsIndex == rhsIndex)
+                    {
+                        if (lhsIndex >= 0)
+                        {
+                            return true;
+                        }
+
+                        continue;
+                    }
                 }
             }
 
             return false;
         }
+    }
+
+    private static int causeIndex(final Throwable root, final Throwable cause, final int depth)
+    {
+        Throwable throwable = root;
+        for (int i = 0; i < depth; i++)
+        {
+            if (throwable == cause)
+            {
+                return i;
+            }
+
+            throwable = throwable.getCause();
+        }
+
+        return -1;
     }
 
     private static boolean equals(final StackTraceElement[] lhsStackTrace, final StackTraceElement[] rhsStackTrace)
