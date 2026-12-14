@@ -18,6 +18,7 @@ package org.agrona.collections;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ArrayUtilTest
 {
@@ -58,5 +59,16 @@ class ArrayUtilTest
         final Integer[] result = ArrayUtil.remove(values, 0);
 
         assertArrayEquals(new Integer[]{ TWO }, result);
+    }
+
+    @Test
+    void shouldReturnOriginalArrayWhenIndexIsOutsideTheArray()
+    {
+        final Integer[] empty = new Integer[0];
+
+        assertSame(values, ArrayUtil.remove(values, -2));
+        assertSame(values, ArrayUtil.remove(values, values.length));
+        assertSame(values, ArrayUtil.remove(values, values.length + 1));
+        assertSame(empty, ArrayUtil.remove(empty, 0));
     }
 }
