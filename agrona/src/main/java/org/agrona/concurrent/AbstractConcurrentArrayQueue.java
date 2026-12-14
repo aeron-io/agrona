@@ -334,14 +334,12 @@ public abstract class AbstractConcurrentArrayQueue<E>
     @Override
     public boolean addAll(final Collection<? extends E> c)
     {
-        boolean isModified = false;
         for (final E e : c)
         {
             add(e);
-            isModified = true;
         }
 
-        return isModified;
+        return !c.isEmpty();
     }
 
     /**
