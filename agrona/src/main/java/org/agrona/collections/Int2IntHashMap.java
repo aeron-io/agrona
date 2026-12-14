@@ -445,7 +445,7 @@ public class Int2IntHashMap implements Map<Integer, Integer>
      */
     public void compact()
     {
-        @DoNotSub final int idealCapacity = (int)Math.round(size() * (1.0d / loadFactor));
+        @DoNotSub final int idealCapacity = (int)Math.ceil(size() * (1.0d / loadFactor));
         rehash(findNextPositivePowerOfTwo(Math.max(MIN_CAPACITY, idealCapacity)));
     }
 

@@ -888,6 +888,32 @@ class Int2IntHashMapTest
     }
 
     @Test
+    void shouldSetValueThroughAllocatingEntryIteratorAfterCompact()
+    {
+        final Int2IntHashMap map = new Int2IntHashMap(8, 0.65f, Integer.MIN_VALUE, false);
+        final int size = 21;
+        for (int i = 0; i < size; i++)
+        {
+            map.put(i, i);
+        }
+        map.compact();
+
+        int visited = 0;
+        for (final Map.Entry<Integer, Integer> entry : map.entrySet())
+        {
+            entry.setValue(-1);
+            visited++;
+        }
+
+        assertEquals(size, visited);
+        assertEquals(size, map.size());
+        for (int i = 0; i < size; i++)
+        {
+            assertEquals(-1, map.get(i));
+        }
+    }
+
+    @Test
     void getOrDefaultShouldReturnADefaultValueWhenNoMappingExists()
     {
         final int key = 42;

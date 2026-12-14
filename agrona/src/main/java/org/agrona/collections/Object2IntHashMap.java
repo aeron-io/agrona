@@ -720,7 +720,7 @@ public class Object2IntHashMap<K> implements Map<K, Integer>
      */
     public void compact()
     {
-        @DoNotSub final int idealCapacity = (int)Math.round(size() * (1.0d / loadFactor));
+        @DoNotSub final int idealCapacity = (int)Math.ceil(size() * (1.0d / loadFactor));
         rehash(findNextPositivePowerOfTwo(Math.max(MIN_CAPACITY, idealCapacity)));
     }
 

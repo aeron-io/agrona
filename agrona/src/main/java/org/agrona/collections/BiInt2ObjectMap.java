@@ -173,7 +173,7 @@ public class BiInt2ObjectMap<V>
      */
     public void compact()
     {
-        final int idealCapacity = (int)Math.round(size() * (1.0 / loadFactor));
+        final int idealCapacity = (int)Math.ceil(size() * (1.0d / loadFactor));
         rehash(findNextPositivePowerOfTwo(Math.max(MIN_CAPACITY, idealCapacity)));
     }
 
