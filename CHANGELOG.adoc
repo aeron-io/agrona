@@ -13,6 +13,10 @@
 
 === Changelog
 
+* **[Java]** Return false from the concurrent array queues' `addAll` when the collection is empty.
+(https://github.com/aeron-io/agrona/pull/442[#442])
+* **[Java]** Check the wrapped length in `DirectBufferDataInput` string reads.
+(https://github.com/aeron-io/agrona/pull/440[#440])
 * **[Java]** Decode the modified UTF-8 written by `DataOutput.writeUTF` in `DirectBufferDataInput.readUTF`.
 (https://github.com/aeron-io/agrona/pull/436[#436])
 * **[Java]** Check ``ManyToOneRingBuffer``'s available capacity in 64 bits.
