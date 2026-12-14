@@ -149,12 +149,12 @@ public final class ArrayUtil
      */
     public static <T> T[] remove(final T[] oldElements, final int index)
     {
-        if (index == UNKNOWN_INDEX)
+        final int oldLength = oldElements.length;
+        if (index < 0 || index >= oldLength)
         {
             return oldElements;
         }
 
-        final int oldLength = oldElements.length;
         final int newLength = oldLength - 1;
         final T[] newElements = newArray(oldElements, newLength);
 
