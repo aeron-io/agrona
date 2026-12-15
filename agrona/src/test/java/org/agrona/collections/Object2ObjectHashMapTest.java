@@ -19,8 +19,11 @@ import java.util.*;
 import java.util.Map.Entry;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class Object2ObjectHashMapTest
@@ -253,5 +256,31 @@ class Object2ObjectHashMapTest
         {
             assertEquals("updated", map.get(Integer.toString(i)));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void shouldThrowNullPointerExceptionWhenEntryValueIsSetToNull(final boolean shouldAvoidAllocation)
+    {
+        final Object2ObjectHashMap<String, String> map = new Object2ObjectHashMap<>(
+            8, Hashing.DEFAULT_LOAD_FACTOR, shouldAvoidAllocation);
+        map.put("one", "1");
+
+        final Entry<String, String> entry = map.entrySet().iterator().next();
+
+        assertThrows(NullPointerException.class, () -> entry.setValue(null));
+        assertEquals("1", map.get("one"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void shouldThrowNullPointerExceptionWhenReplaceAllReturnsNull(final boolean shouldAvoidAllocation)
+    {
+        final Object2ObjectHashMap<String, String> map = new Object2ObjectHashMap<>(
+            8, Hashing.DEFAULT_LOAD_FACTOR, shouldAvoidAllocation);
+        map.put("one", "1");
+
+        assertThrows(NullPointerException.class, () -> map.replaceAll((key, value) -> null));
+        assertEquals("1", map.get("one"));
     }
 }
