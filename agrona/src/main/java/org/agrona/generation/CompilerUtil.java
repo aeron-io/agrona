@@ -120,7 +120,8 @@ public final class CompilerUtil
                 {
                     final String content = source.getCharContent(true).toString();
                     final int begin = content.lastIndexOf('\n', (int)diagnostic.getStartPosition());
-                    final int end = content.indexOf('\n', (int)diagnostic.getEndPosition());
+                    final int lineEnd = content.indexOf('\n', (int)diagnostic.getEndPosition());
+                    final int end = -1 == lineEnd ? content.length() : lineEnd;
                     System.err.println(diagnostic.getMessage(null));
                     System.err.println(content.substring(Math.max(0, begin), end));
                 }

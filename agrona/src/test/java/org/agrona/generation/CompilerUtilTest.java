@@ -21,6 +21,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CompilerUtilTest
 {
@@ -38,5 +39,16 @@ public record Person(int age){}""";
         assertNotNull(klass);
         assertEquals(CLASS_NAME, klass.getName());
         assertNotNull(klass.getDeclaredField("age"));
+    }
+
+    @Test
+    void shouldReturnNullWhenErrorIsOnLastLineWithoutLineSeparator() throws ClassNotFoundException
+    {
+        final String brokenClass = """
+package org.agrona.generation.test;
+
+public record Person(int age){ static int x = "s"; }""";
+
+        assertNull(CompilerUtil.compileInMemory(CLASS_NAME, Map.of(CLASS_NAME, brokenClass)));
     }
 }
