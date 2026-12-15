@@ -98,6 +98,7 @@ buffer for `CountersReader` constructor.
 * **[Java]** Upgrade to `Gradle` 9.9.4.
 * **[Java]** Upgrade to `Checkstyle` 14.5.0.
 * **[Java]** Upgrade to `Mockito` 5.25.0.
+* **[Zig]** Upgrade to `Zig` 0.17.1.
 
 == 2.7.2 (2026-11-23)
 

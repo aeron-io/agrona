@@ -17,7 +17,7 @@ mockito = "5.25.0"
 plexus = "3.3.0"
 shadow = "9.6.1"
 versions = "0.67.0"
-zig = "0.17.0"
+zig = "0.17.1"
 
 [libraries]
 byteBuddy-gradle-plugin = { group = "net.bytebuddy", name = "byte-buddy-gradle-plugin", version.ref = "byteBuddy" }
