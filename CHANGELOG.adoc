@@ -4,6 +4,8 @@
 
 === New & Noteworthy
 
+* **[Java]** Optimise  `OneToOneConcurrentArrayQueue`. (https://github.com/aeron-io/agrona/pull/360[#360])
+
 * **[Java]** Optimise `OneToOneRingBuffer` operations by eliminating negative length write into the message header.
 
 * **[Java]** Add charset support to `ErrorLogReader`. (https://github.com/aeron-io/agrona/pull/407[#407])
