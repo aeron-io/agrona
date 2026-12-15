@@ -189,7 +189,7 @@ public class Object2ObjectHashMap<K, V> implements Map<K, V>
      * @param key   lookup key
      * @param value new value, must not be null
      * @return current value associated with key, or null if none found
-     * @throws IllegalArgumentException if value is null
+     * @throws NullPointerException if value is null
      */
     @Override
     public V put(final K key, final V value)
@@ -894,10 +894,7 @@ public class Object2ObjectHashMap<K, V> implements Map<K, V>
                 throw new IllegalStateException();
             }
 
-            if (null == val)
-            {
-                throw new IllegalArgumentException();
-            }
+            requireNonNull(val, "value cannot be null");
 
             final int keyPosition = keyPosition();
             final Object[] entries = Object2ObjectHashMap.this.entries;
