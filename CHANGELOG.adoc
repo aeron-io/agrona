@@ -13,6 +13,14 @@
 
 === Changelog
 
+* **[Java]** Return false from `CompilerUtil.compile` when an error is on a last line that has no line separator.
+(https://github.com/aeron-io/agrona/pull/445[#445])
+* **[Java]** Round up the capacity in `compact()` so the map is not left above its resize threshold.
+(https://github.com/aeron-io/agrona/pull/444[#444])
+* **[Java]** Return from `DistinctErrorLog.record` when the cause chains of two equal errors loop back on themselves.
+(https://github.com/aeron-io/agrona/pull/441[#441])
+* **[Java]** Return the original array from `ArrayUtil.remove` for an index outside the array.
+(https://github.com/aeron-io/agrona/pull/443[#443])
 * **[Java]** Return false from the concurrent array queues' `addAll` when the collection is empty.
 (https://github.com/aeron-io/agrona/pull/442[#442])
 * **[Java]** Check the wrapped length in `DirectBufferDataInput` string reads.
