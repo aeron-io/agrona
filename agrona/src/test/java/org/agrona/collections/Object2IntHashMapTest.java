@@ -237,6 +237,52 @@ class Object2IntHashMapTest
     }
 
     @Test
+    void shouldSetValueThroughAllocatingEntryIteratorAfterCompact()
+    {
+        final Object2IntHashMap<String> map = new Object2IntHashMap<>(8, 0.65f, MISSING_VALUE, false);
+        final int size = 21;
+        for (int i = 0; i < size; i++)
+        {
+            map.put(Integer.toString(i), i);
+        }
+        map.compact();
+
+        int visited = 0;
+        for (final Map.Entry<String, Integer> entry : map.entrySet())
+        {
+            entry.setValue(-2);
+            visited++;
+        }
+
+        assertEquals(size, visited);
+        assertEquals(size, map.size());
+        for (int i = 0; i < size; i++)
+        {
+            assertEquals(-2, map.getValue(Integer.toString(i)));
+        }
+    }
+
+    @Test
+    void shouldReplaceAllAfterCompact()
+    {
+        final Object2IntHashMap<String> map = new Object2IntHashMap<>(8, 0.65f, MISSING_VALUE, false);
+        final int size = 21;
+        for (int i = 0; i < size; i++)
+        {
+            map.put(Integer.toString(i), i);
+        }
+        map.compact();
+
+        map.replaceAll((key, value) -> -2);
+
+        assertEquals(size, map.size());
+        for (int i = 0; i < size; i++)
+        {
+            assertEquals(-2, map.getValue(Integer.toString(i)));
+        }
+    }
+
+    @Test
     void shouldCompute()
     {
         final String testKey = "Seven";

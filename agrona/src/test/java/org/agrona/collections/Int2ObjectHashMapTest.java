@@ -159,6 +159,32 @@ class Int2ObjectHashMapTest
     }
 
     @Test
+    void shouldSetValueThroughAllocatingEntryIteratorAfterCompact()
+    {
+        final Int2ObjectHashMap<String> map = new Int2ObjectHashMap<>(8, 0.65f, false);
+        final int size = 21;
+        for (int i = 0; i < size; i++)
+        {
+            map.put(i, Integer.toString(i));
+        }
+        map.compact();
+
+        int visited = 0;
+        for (final Map.Entry<Integer, String> entry : map.entrySet())
+        {
+            entry.setValue("updated");
+            visited++;
+        }
+
+        assertEquals(size, visited);
+        assertEquals(size, map.size());
+        for (int i = 0; i < size; i++)
+        {
+            assertEquals("updated", map.get(i));
+        }
+    }
+
+    @Test
     void shouldCompute()
     {
         final int testKey = 7;

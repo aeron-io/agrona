@@ -208,4 +208,50 @@ class Object2ObjectHashMapTest
         final Object2ObjectHashMap<String, Integer> mapCopy = new Object2ObjectHashMap<>(map);
         assertEquals(map, mapCopy);
     }
+
+    @Test
+    void shouldSetValueThroughAllocatingEntryIteratorAfterCompact()
+    {
+        final Object2ObjectHashMap<String, String> map = new Object2ObjectHashMap<>(8, 0.65f, false);
+        final int size = 21;
+        for (int i = 0; i < size; i++)
+        {
+            map.put(Integer.toString(i), Integer.toString(i));
+        }
+        map.compact();
+
+        int visited = 0;
+        for (final Map.Entry<String, String> entry : map.entrySet())
+        {
+            entry.setValue("updated");
+            visited++;
+        }
+
+        assertEquals(size, visited);
+        assertEquals(size, map.size());
+        for (int i = 0; i < size; i++)
+        {
+            assertEquals("updated", map.get(Integer.toString(i)));
+        }
+    }
+
+    @Test
+    void shouldReplaceAllAfterCompact()
+    {
+        final Object2ObjectHashMap<String, String> map = new Object2ObjectHashMap<>(8, 0.65f, false);
+        final int size = 21;
+        for (int i = 0; i < size; i++)
+        {
+            map.put(Integer.toString(i), Integer.toString(i));
+        }
+        map.compact();
+
+        map.replaceAll((key, value) -> "updated");
+
+        assertEquals(size, map.size());
+        for (int i = 0; i < size; i++)
+        {
+            assertEquals("updated", map.get(Integer.toString(i)));
+        }
+    }
 }
