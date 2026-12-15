@@ -22,6 +22,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CompilerUtilTest
 {
@@ -39,6 +40,17 @@ public record Person(int age){}""";
         assertNotNull(klass);
         assertEquals(CLASS_NAME, klass.getName());
         assertNotNull(klass.getDeclaredField("age"));
+    }
+
+    @Test
+    void shouldThrowClassNotFoundExceptionWhenNamedClassWasNotCompiled()
+    {
+        final Map<String, CharSequence> sources = Map.of(CLASS_NAME, TEST_CLASS);
+
+        final ClassNotFoundException ex = assertThrows(
+            ClassNotFoundException.class,
+            () -> CompilerUtil.compileInMemory("org.agrona.generation.test.Persona", sources));
+        assertEquals("org.agrona.generation.test.Persona", ex.getMessage());
     }
 
     @Test

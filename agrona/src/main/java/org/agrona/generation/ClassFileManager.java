@@ -51,9 +51,15 @@ public class ClassFileManager<M extends JavaFileManager> extends ForwardingJavaF
         return new SecureClassLoader()
         {
             @Override
-            protected Class<?> findClass(final String name)
+            protected Class<?> findClass(final String name) throws ClassNotFoundException
             {
-                final byte[] buffer = classObjectByNameMap.get(name).getBytes();
+                final JavaClassObject classObject = classObjectByNameMap.get(name);
+                if (null == classObject)
+                {
+                    throw new ClassNotFoundException(name);
+                }
+
+                final byte[] buffer = classObject.getBytes();
                 return super.defineClass(name, buffer, 0, buffer.length);
             }
         };
