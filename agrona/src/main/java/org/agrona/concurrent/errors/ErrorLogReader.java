@@ -21,7 +21,6 @@ import java.nio.charset.Charset;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.agrona.BitUtil.SIZE_OF_INT;
 import static org.agrona.BitUtil.align;
 import static org.agrona.concurrent.errors.DistinctErrorLog.ENCODED_ERROR_OFFSET;
 import static org.agrona.concurrent.errors.DistinctErrorLog.FIRST_OBSERVATION_TIMESTAMP_OFFSET;
