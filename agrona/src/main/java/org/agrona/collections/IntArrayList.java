@@ -796,7 +796,7 @@ public class IntArrayList extends AbstractList<Integer> implements List<Integer>
         boolean isEqual = false;
 
         @DoNotSub final int size = this.size;
-        if (size == that.size)
+        if (null != that && size == that.size)
         {
             isEqual = true;
 
