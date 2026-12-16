@@ -311,6 +311,15 @@ class ErrorLogReaderTest
     }
 
     @Test
+    void shouldNotReadIfErrorBufferIsLessThanOneErrorPrefix()
+    {
+        final UnsafeBuffer buffer = new UnsafeBuffer(new byte[4]);
+        assertFalse(ErrorLogReader.hasErrors(buffer));
+        final ErrorConsumer errorConsumer = mock(ErrorConsumer.class);
+        assertEquals(0, ErrorLogReader.read(buffer, errorConsumer, 0));
+    }
+
+    @Test
     void readShouldNotReadIfRemainingSpaceIsLessThanOneErrorPrefix()
     {
         final UnsafeBuffer buffer = new UnsafeBuffer(new byte[64]);

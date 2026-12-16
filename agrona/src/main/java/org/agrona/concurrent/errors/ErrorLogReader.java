@@ -49,7 +49,7 @@ public final class ErrorLogReader
      */
     public static boolean hasErrors(final AtomicBuffer buffer)
     {
-        return buffer.capacity() >= SIZE_OF_INT && buffer.getIntVolatile(LENGTH_OFFSET) > 0;
+        return buffer.capacity() >= ENCODED_ERROR_OFFSET && buffer.getIntVolatile(LENGTH_OFFSET) > 0;
     }
 
     /**
