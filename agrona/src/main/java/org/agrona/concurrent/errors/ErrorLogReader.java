@@ -96,7 +96,7 @@ public final class ErrorLogReader
         while (offset <= capacity - ENCODED_ERROR_OFFSET)
         {
             final int length = Math.min(buffer.getIntVolatile(offset + LENGTH_OFFSET), capacity - offset);
-            if (length <= 0)
+            if (length < ENCODED_ERROR_OFFSET)
             {
                 break;
             }

@@ -17,6 +17,7 @@
 
 === Changelog
 
+* **[Java]** `ErrorLogReader#read` will not read corrupted entries that are less than the error prefix.
 * **[Java]** Align `ErrorLogReader#hasErrors` with `ErrorLogReader#read`. Previously `ErrorLogReader#hasErrors` could
 return true whilst `ErrorLogReader#read` could return 0 in the scenario the error buffer was smaller than the error prefix.
 * **[Java]** Return false from `CompilerUtil.compile` when an error is on a last line that has no line separator.

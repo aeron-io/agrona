@@ -28,6 +28,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import static org.agrona.BitUtil.align;
 import static org.agrona.concurrent.errors.DistinctErrorLog.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -360,6 +361,32 @@ class ErrorLogReaderTest
         assertEquals(1, ErrorLogReader.read(buffer, errorConsumer, 0));
 
         verify(errorConsumer).accept(count, firstTimestamp, lastTimestamp, expectedErrorString);
+    }
+
+    @Test
+    void shouldNotReadEntrySmallerThanOneErrorPrefix()
+    {
+        final UnsafeBuffer buffer = new UnsafeBuffer(new byte[64]);
+
+        final String good = "good";
+        buffer.putInt(LENGTH_OFFSET, ENCODED_ERROR_OFFSET + good.length());
+        buffer.putLong(LAST_OBSERVATION_TIMESTAMP_OFFSET, 1797449011000L);
+        buffer.putLong(FIRST_OBSERVATION_TIMESTAMP_OFFSET, 1797449011000L);
+        buffer.putInt(OBSERVATION_COUNT_OFFSET, 1);
+        buffer.putStringWithoutLengthAscii(ENCODED_ERROR_OFFSET, good);
+
+        final int secondEntryOffset = align(ENCODED_ERROR_OFFSET + good.length(), RECORD_ALIGNMENT);
+
+        final String bad = "bad";
+        buffer.putInt(secondEntryOffset + LENGTH_OFFSET, ENCODED_ERROR_OFFSET - 2);
+        buffer.putLong(secondEntryOffset + LAST_OBSERVATION_TIMESTAMP_OFFSET, 1797449011000L);
+        buffer.putLong(secondEntryOffset + FIRST_OBSERVATION_TIMESTAMP_OFFSET, 1797449011000L);
+        buffer.putInt(secondEntryOffset + OBSERVATION_COUNT_OFFSET, 1);
+        buffer.putStringWithoutLengthAscii(secondEntryOffset + ENCODED_ERROR_OFFSET, bad);
+
+        assertTrue(ErrorLogReader.hasErrors(buffer));
+        final ErrorConsumer errorConsumer = mock(ErrorConsumer.class);
+        assertEquals(1, ErrorLogReader.read(buffer, errorConsumer, 0));
     }
 
     private static String getNormalizedExceptionHeader(final String exception)
