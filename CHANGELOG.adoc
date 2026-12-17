@@ -17,6 +17,10 @@
 
 === Changelog
 
+* **[Java]** Throw `ClassNotFoundException` from `CompilerUtil.compileInMemory` when the named class was not compiled.
+(https://github.com/aeron-io/agrona/pull/447[#447])
+* **[Java]** Return false when comparing `IntArrayList` or `LongArrayList` with `null`.
+(https://github.com/aeron-io/agrona/pull/449[#449])
 * **[Java]** `ErrorLogReader#read` will not read corrupted entries that are less than the error prefix.
 * **[Java]** Align `ErrorLogReader#hasErrors` with `ErrorLogReader#read`. Previously `ErrorLogReader#hasErrors` could
 return true whilst `ErrorLogReader#read` could return 0 in the scenario the error buffer was smaller than the error prefix.
