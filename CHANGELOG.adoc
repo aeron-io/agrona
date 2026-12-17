@@ -20,6 +20,7 @@
 
 === Changelog
 
+* **[Java]** Introduce new set of functions in SystemUtil that overload current methods with Properties so that user provided properties can be used rather than only System properties.
 * **[Java]** Throw `ClassNotFoundException` from `CompilerUtil.compileInMemory` when the named class was not compiled.
 (https://github.com/aeron-io/agrona/pull/447[#447])
 * **[Java]** Return false when comparing `IntArrayList` or `LongArrayList` with `null`.

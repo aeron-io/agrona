@@ -317,7 +317,26 @@ public final class SystemUtil
     public static String getProperty(final String propertyName)
     {
         final String propertyValue = System.getProperty(propertyName);
+        return getPropertyOrNull(propertyValue);
+    }
 
+    /**
+     * Get the value of a {@link Properties#getProperty(String)} with the exception that if the value is
+     * {@link #NULL_PROPERTY_VALUE} then return {@code null}.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @return the value of a {@link Properties#getProperty(String)} with the exception that if the value is
+     * {@link #NULL_PROPERTY_VALUE} then return {@code null}.
+     */
+    public static String getProperty(final Properties properties, final String propertyName)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        return getPropertyOrNull(propertyValue);
+    }
+
+    private static String getPropertyOrNull(final String propertyValue)
+    {
         return NULL_PROPERTY_VALUE.equals(propertyValue) ? null : propertyValue;
     }
 
@@ -335,6 +354,29 @@ public final class SystemUtil
     public static String getProperty(final String propertyName, final String defaultValue)
     {
         final String propertyValue = System.getProperty(propertyName);
+        return getPropertyOrDefault(propertyValue, defaultValue);
+    }
+
+    /**
+     * Get the value of a {@link Properties#getProperty(String, String)} with the exception that if the value is
+     * {@link #NULL_PROPERTY_VALUE} then return {@code null}, otherwise if the value is not set then return the default
+     * value.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @param defaultValue to use if the property is not set.
+     * @return the value of a {@link Properties#getProperty(String, String)} with the exception that if the value is
+     * {@link #NULL_PROPERTY_VALUE} then return {@code null}, otherwise if the value is not set then return the default
+     * value.
+     */
+    public static String getProperty(final Properties properties, final String propertyName, final String defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        return getPropertyOrDefault(propertyValue, defaultValue);
+    }
+
+    private static String getPropertyOrDefault(final String propertyValue, final String defaultValue)
+    {
         if (NULL_PROPERTY_VALUE.equals(propertyValue))
         {
             return null;
@@ -355,6 +397,28 @@ public final class SystemUtil
     public static int getSizeAsInt(final String propertyName, final int defaultValue)
     {
         final String propertyValue = System.getProperty(propertyName);
+        return getSizeAsIntOrDefault(propertyName, propertyValue, defaultValue);
+    }
+
+    /**
+     * Get a size value as an int from properties. Supports a 'g', 'm', and 'k' suffix to indicate
+     * gigabytes, megabytes, or kilobytes respectively.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to lookup.
+     * @param defaultValue to be applied if the system property is not set.
+     * @return the int value.
+     * @throws NumberFormatException if the value is out of range or mal-formatted.
+     */
+    public static int getSizeAsInt(final Properties properties, final String propertyName, final int defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        return getSizeAsIntOrDefault(propertyName, propertyValue, defaultValue);
+    }
+
+    private static int getSizeAsIntOrDefault(
+        final String propertyName, final String propertyValue, final int defaultValue)
+    {
         if (propertyValue != null)
         {
             final long value = parseSize(propertyName, propertyValue);
@@ -382,6 +446,28 @@ public final class SystemUtil
     public static long getSizeAsLong(final String propertyName, final long defaultValue)
     {
         final String propertyValue = System.getProperty(propertyName);
+        return getSizeAsLongOrDefault(propertyName, propertyValue, defaultValue);
+    }
+
+    /**
+     * Get a size value as a long from properties. Supports a 'g', 'm', and 'k' suffix to indicate
+     * gigabytes, megabytes, or kilobytes respectively.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to lookup.
+     * @param defaultValue to be applied if the system property is not set.
+     * @return the long value.
+     * @throws NumberFormatException if the value is out of range or mal-formatted.
+     */
+    public static long getSizeAsLong(final Properties properties, final String propertyName, final long defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        return getSizeAsLongOrDefault(propertyName, propertyValue, defaultValue);
+    }
+
+    private static long getSizeAsLongOrDefault(
+        final String propertyName, final String propertyValue, final long defaultValue)
+    {
         if (propertyValue != null)
         {
             return parseSize(propertyName, propertyValue);
@@ -504,6 +590,31 @@ public final class SystemUtil
     public static long getDurationInNanos(final String propertyName, final long defaultValue)
     {
         final String propertyValue = System.getProperty(propertyName);
+        return getDurationInNanosOrDefault(propertyName, propertyValue, defaultValue);
+    }
+
+    /**
+     * Get a string representation of a time duration with an optional suffix of 's', 'ms', 'us', or 'ns' suffix to
+     * indicate seconds, milliseconds, microseconds, or nanoseconds respectively.
+     * <p>
+     * If the resulting duration is greater than {@link Long#MAX_VALUE} then {@link Long#MAX_VALUE} is used.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName associated with the duration value.
+     * @param defaultValue to be used if the property is not present.
+     * @return the long value.
+     * @throws NumberFormatException if the value is negative or malformed.
+     */
+    public static long getDurationInNanos(
+        final Properties properties, final String propertyName, final long defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        return getDurationInNanosOrDefault(propertyName, propertyValue, defaultValue);
+    }
+
+    private static long getDurationInNanosOrDefault(
+        final String propertyName, final String propertyValue, final long defaultValue)
+    {
         if (propertyValue != null)
         {
             return parseDuration(propertyName, propertyValue);
@@ -614,6 +725,152 @@ public final class SystemUtil
         }
 
         return durationNs + "ns";
+    }
+
+    /**
+     * Get a boolean value from {@link Properties#getProperty(String)}. The result is {@code true} if and only if the
+     * value is equal, ignoring case, to the string {@code "true"}.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @return the boolean value.
+     * @see Boolean#getBoolean(String)
+     */
+    public static boolean getBoolean(final Properties properties, final String propertyName)
+    {
+        return Boolean.parseBoolean(properties.getProperty(propertyName));
+    }
+
+    /**
+     * Get a boolean value from {@link Properties#getProperty(String)}. The result is {@code true} if and only if the
+     * value is equal, ignoring case, to the string {@code "true"}. The default value is used if the property is not
+     * present or cannot be decoded.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @param defaultValue to be used if the property is not present.
+     * @return the boolean value.
+     * @see Boolean#getBoolean(String)
+     */
+    public static boolean getBoolean(final Properties properties, final String propertyName, final boolean defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        if (null != propertyValue)
+        {
+            return Boolean.parseBoolean(propertyValue);
+        }
+
+        return defaultValue;
+    }
+
+    /**
+     * Get an int value from {@link Properties#getProperty(String)}, or {@code null} if the property is not present or
+     * cannot be decoded. The value is decoded as per {@link Integer#decode(String)} so hexadecimal, octal, and decimal
+     * representations are all supported.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @return the {@link Integer} value which may be {@code null}.
+     * @see Integer#getInteger(String)
+     */
+    public static Integer getInteger(final Properties properties, final String propertyName)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        if (null != propertyValue)
+        {
+            try
+            {
+                return Integer.decode(propertyValue);
+            }
+            catch (final NumberFormatException ignore)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get an int value from {@link Properties#getProperty(String)}. The value is decoded as per
+     * {@link Integer#decode(String)} so hexadecimal, octal, and decimal representations are all supported. The default
+     * value is used if the property is not present or cannot be decoded.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @param defaultValue to be used if the property is not present or cannot be decoded.
+     * @return the int value.
+     * @see Integer#getInteger(String, int)
+     */
+    public static int getInteger(final Properties properties, final String propertyName, final int defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        if (null != propertyValue)
+        {
+            try
+            {
+                return Integer.decode(propertyValue);
+            }
+            catch (final NumberFormatException ignore)
+            {
+            }
+        }
+
+        return defaultValue;
+    }
+
+    /**
+     * Get a long value from {@link Properties#getProperty(String)}, or {@code null} if the property is not present or
+     * cannot be decoded. The value is decoded as per {@link Long#decode(String)} so hexadecimal, octal, and decimal
+     * representations are all supported.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @return the {@link Long} value which may be {@code null}.
+     * @see Long#getLong(String)
+     */
+    public static Long getLong(final Properties properties, final String propertyName)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        if (null != propertyValue)
+        {
+            try
+            {
+                return Long.decode(propertyValue);
+            }
+            catch (final NumberFormatException ignore)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get a long value from {@link Properties#getProperty(String)}. The value is decoded as per
+     * {@link Long#decode(String)} so hexadecimal, octal, and decimal representations are all supported. The default
+     * value is used if the property is not present or cannot be decoded.
+     *
+     * @param properties   to look up the value in.
+     * @param propertyName to get the value for.
+     * @param defaultValue to be used if the property is not present or cannot be decoded.
+     * @return the long value.
+     * @see Long#getLong(String, long)
+     */
+    public static long getLong(final Properties properties, final String propertyName, final long defaultValue)
+    {
+        final String propertyValue = properties.getProperty(propertyName);
+        if (null != propertyValue)
+        {
+            try
+            {
+                return Long.decode(propertyValue);
+            }
+            catch (final NumberFormatException ignore)
+            {
+            }
+        }
+
+        return defaultValue;
     }
 
     private static void validateNonNegative(final String propertyName, final String propertyValue)

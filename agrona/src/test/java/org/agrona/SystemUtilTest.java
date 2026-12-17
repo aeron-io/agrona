@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.Properties;
+
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.core.Is.is;
@@ -297,10 +299,13 @@ class SystemUtilTest
         final String value = "wibble";
 
         System.setProperty(key, value);
+        final Properties properties = new Properties();
+        properties.setProperty(key, value);
 
         try
         {
             assertEquals(value, SystemUtil.getProperty(key));
+            assertEquals(value, SystemUtil.getProperty(properties, key));
         }
         finally
         {
@@ -315,10 +320,13 @@ class SystemUtilTest
         final String value = "@null";
 
         System.setProperty(key, value);
+        final Properties properties = new Properties();
+        properties.setProperty(key, value);
 
         try
         {
             assertNull(SystemUtil.getProperty(key));
+            assertNull(SystemUtil.getProperty(properties, key));
         }
         finally
         {
@@ -333,10 +341,13 @@ class SystemUtilTest
         final String value = "@null";
 
         System.setProperty(key, value);
+        final Properties properties = new Properties();
+        properties.setProperty(key, value);
 
         try
         {
             assertNull(SystemUtil.getProperty(key, "default"));
+            assertNull(SystemUtil.getProperty(properties, key, "default"));
         }
         finally
         {
@@ -350,7 +361,90 @@ class SystemUtilTest
         final String key = "org.agrona.test.case";
         final String defaultValue = "default";
 
+        final Properties properties = new Properties();
+
         assertEquals(defaultValue, SystemUtil.getProperty(key, defaultValue));
+        assertEquals(defaultValue, SystemUtil.getProperty(properties, key, defaultValue));
+    }
+
+    @Test
+    void shouldGetNormalBoolean()
+    {
+        final String key = "org.agrona.test.case";
+        final Properties properties = new Properties();
+
+        assertFalse(SystemUtil.getBoolean(properties, key));
+
+        properties.setProperty(key, "true");
+        assertTrue(SystemUtil.getBoolean(properties, key));
+
+        properties.setProperty(key, "false");
+        assertFalse(SystemUtil.getBoolean(properties, key));
+    }
+
+    @Test
+    void shouldGetDefaultBoolean()
+    {
+        final String key = "org.agrona.test.case";
+        final Properties properties = new Properties();
+
+        assertTrue(SystemUtil.getBoolean(properties, key, true));
+        assertFalse(SystemUtil.getBoolean(properties, key, false));
+
+        properties.setProperty(key, "true");
+        assertTrue(SystemUtil.getBoolean(properties, key, false));
+    }
+
+    @Test
+    void shouldGetNormalInteger()
+    {
+        final String key = "org.agrona.test.case";
+        final Properties properties = new Properties();
+
+        assertNull(SystemUtil.getInteger(properties, key));
+
+        final int value = 49721210;
+        properties.setProperty(key, Integer.toString(value));
+        assertEquals(value, SystemUtil.getInteger(properties, key));
+    }
+
+    @Test
+    void shouldGetDefaultInteger()
+    {
+        final String key = "org.agrona.test.case";
+        final Properties properties = new Properties();
+
+        final int value = 7012390;
+        assertEquals(value, SystemUtil.getInteger(properties, key, value));
+
+        properties.setProperty(key, Integer.toString(value));
+        assertEquals(value, SystemUtil.getInteger(properties, key, 8032121));
+    }
+
+    @Test
+    void shouldGetNormalLong()
+    {
+        final String key = "org.agrona.test.case";
+        final Properties properties = new Properties();
+
+        assertNull(SystemUtil.getLong(properties, key));
+
+        final long value = 123914280141210L;
+        properties.setProperty(key, Long.toString(value));
+        assertEquals(value, SystemUtil.getLong(properties, key));
+    }
+
+    @Test
+    void shouldGetDefaultLong()
+    {
+        final String key = "org.agrona.test.case";
+        final Properties properties = new Properties();
+
+        final long value = -3217042101L;
+        assertEquals(value, SystemUtil.getLong(properties, key, value));
+
+        properties.setProperty(key, Long.toString(value));
+        assertEquals(value, SystemUtil.getLong(properties, key, 812381108L));
     }
 
     @ParameterizedTest
