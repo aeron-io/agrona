@@ -38,22 +38,35 @@ import java.time.Instant;
  */
 public final class HighResolutionClock
 {
-    private static volatile long baseSeconds = newBaseSeconds();
-    private static final MethodHandle NANO_TIME_ADJUSTMENT = findNanoTimeAdjustment();
+    private static final long NANOS_PER_SECOND = 1_000_000_000L;
+    private static final MethodHandle GET_NANO_TIME_ADJUSTMENT;
+    private static long epochSecondsOffset;
+
+    static
+    {
+        MethodHandle handle = null;
+        try
+        {
+            handle = MethodHandles.lookup().findStatic(
+                Class.forName("jdk.internal.misc.VM"),
+                "getNanoTimeAdjustment",
+                MethodType.methodType(long.class, long.class));
+
+            epochSecondsOffset = computeEpochSecondsOffset();
+            if (-1 == (long)handle.invokeExact(epochSecondsOffset))
+            {
+                handle = null;
+            }
+        }
+        catch (final Throwable ignored)
+        {
+        }
+
+        GET_NANO_TIME_ADJUSTMENT = handle;
+    }
 
     private HighResolutionClock()
     {
-    }
-
-    /**
-     * Indicates whether microsecond and nanosecond reads are allocation-free after initialisation.
-     *
-     * @return true for the primitive VM clock, false for the {@link Instant} fallback which may allocate.
-     * @since 2.8.0
-     */
-    public static boolean isAllocationFree()
-    {
-        return null != NANO_TIME_ADJUSTMENT;
     }
 
     /**
@@ -86,73 +99,40 @@ public final class HighResolutionClock
      */
     public static long epochNanos()
     {
-        if (null == NANO_TIME_ADJUSTMENT)
+        if (null != GET_NANO_TIME_ADJUSTMENT)
         {
-            final Instant now = Instant.now();
-            return (now.getEpochSecond() * 1_000_000_000L) + now.getNano();
-        }
-
-        try
-        {
-            long seconds = baseSeconds;
-            long adjustment = (long)NANO_TIME_ADJUSTMENT.invokeExact(seconds);
-            if (-1 == adjustment)
+            try
             {
-                // The base is outside the VM's supported range. Retry once with a recent base.
-                seconds = newBaseSeconds();
-                adjustment = (long)NANO_TIME_ADJUSTMENT.invokeExact(seconds);
-                if (-1 == adjustment)
+                long epochSeconds = epochSecondsOffset;
+                long adjustmentNanos = (long)GET_NANO_TIME_ADJUSTMENT.invokeExact(epochSeconds);
+                if (-1 == adjustmentNanos)
                 {
-                    throw new InternalError("Unable to obtain nano time adjustment for " + seconds);
+                    // The base is outside the VM's supported range. Retry once with a recent base.
+                    epochSeconds = computeEpochSecondsOffset();
+                    adjustmentNanos = (long)GET_NANO_TIME_ADJUSTMENT.invokeExact(epochSeconds);
+                    if (-1 == adjustmentNanos)
+                    {
+                        throw new InternalError("Unable to obtain nano time adjustment for " + epochSeconds);
+                    }
+
+                    epochSecondsOffset = epochSeconds;
                 }
 
-                baseSeconds = seconds;
+                return (epochSeconds * NANOS_PER_SECOND) + adjustmentNanos;
             }
+            catch (final Throwable ex)
+            {
+                LangUtil.rethrowUnchecked(ex);
+                return -1;
+            }
+        }
 
-            return (seconds * 1_000_000_000L) + adjustment;
-        }
-        catch (final Throwable ex)
-        {
-            LangUtil.rethrowUnchecked(ex);
-            return -1;
-        }
+        final Instant now = Instant.now();
+        return (now.getEpochSecond() * NANOS_PER_SECOND) + now.getNano();
     }
 
-    // Only used during initialisation. Keep the static final handle visible at both epochNanos call sites.
-    private static long probeNanoTimeAdjustment(final MethodHandle handle, final long seconds)
+    private static long computeEpochSecondsOffset()
     {
-        try
-        {
-            return (long)handle.invokeExact(seconds);
-        }
-        catch (final Throwable ex)
-        {
-            LangUtil.rethrowUnchecked(ex);
-            return -1;
-        }
-    }
-
-    private static long newBaseSeconds()
-    {
-        // Match java.time.Clock's margin so small backwards steps still give a positive adjustment.
         return (System.currentTimeMillis() / 1_000) - 1_024;
-    }
-
-    private static MethodHandle findNanoTimeAdjustment()
-    {
-        try
-        {
-            final MethodHandle handle = MethodHandles.lookup().findStatic(
-                Class.forName("jdk.internal.misc.VM"),
-                "getNanoTimeAdjustment",
-                MethodType.methodType(long.class, long.class));
-
-            // A VM can expose the method without supplying a working native implementation.
-            return -1 == probeNanoTimeAdjustment(handle, baseSeconds) ? null : handle;
-        }
-        catch (final ReflectiveOperationException | RuntimeException | LinkageError ignore)
-        {
-            return null;
-        }
     }
 }

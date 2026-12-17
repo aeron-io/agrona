@@ -64,12 +64,23 @@ public class ClockBenchmark
     /**
      * Benchmark {@link System#currentTimeMillis()} method.
      *
-     * @return time in nanoseconds.
+     * @return time in milliseconds.
      */
     @Benchmark
     public long currentTimeMillis()
     {
         return System.currentTimeMillis();
+    }
+
+    /**
+     * Benchmark {@link HighResolutionClock#epochMillis()} method.
+     *
+     * @return time in milliseconds.
+     */
+    @Benchmark
+    public long epochMillis()
+    {
+        return HighResolutionClock.epochMillis();
     }
 
     /**
@@ -103,6 +114,17 @@ public class ClockBenchmark
     public long epochNanoClock()
     {
         return SystemEpochNanoClock.INSTANCE.nanoTime();
+    }
+
+    /**
+     * Benchmark {@link SystemEpochMicroClock#microTime()} method.
+     *
+     * @return time in microseconds.
+     */
+    @Benchmark
+    public long epochMicroClock()
+    {
+        return SystemEpochMicroClock.INSTANCE.microTime();
     }
 
     /**

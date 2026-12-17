@@ -21,6 +21,11 @@ package org.agrona.concurrent;
 public class SystemEpochMicroClock implements EpochMicroClock
 {
     /**
+     * As there is no instance state then this object can be used to save on allocation.
+     */
+    public static final SystemEpochMicroClock INSTANCE = new SystemEpochMicroClock();
+
+    /**
      * Create a new instance.
      */
     public SystemEpochMicroClock()
