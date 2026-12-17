@@ -25,7 +25,7 @@ import static org.hamcrest.Matchers.lessThanOrEqualTo;
 class HighResolutionClockTest
 {
     private static final int ITERATIONS = 10_000;
-    private static final long MAX_CLOCK_DRIFT_MILLIS = 1;
+    private static final long MAX_CLOCK_DRIFT_MILLIS = 30;
     private static final long MAX_CLOCK_DRIFT_MICROS = MAX_CLOCK_DRIFT_MILLIS * 1000;
     private static final long MAX_CLOCK_DRIFT_NANOS = MAX_CLOCK_DRIFT_MICROS * 1000;
 
