@@ -15,6 +15,7 @@
  */
 package org.agrona.collections;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -28,6 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LongArrayListTest
 {
+    @Test
+    void equalsOverloadsShouldReturnFalseForNull()
+    {
+        final LongArrayList list = new LongArrayList();
+
+        assertFalse(list.equals((Object)null));
+        assertFalse(list.equals(null));
+    }
+
     @ParameterizedTest
     @ValueSource(longs = { Long.MIN_VALUE, -1, 1099511627776L })
     void removeShouldDistinguishNullFromItsSentinel(final long nullValue)

@@ -324,6 +324,13 @@ class IntArrayListTest
     }
 
     @Test
+    void equalsOverloadsShouldReturnFalseForNull()
+    {
+        assertFalse(list.equals((Object)null));
+        assertFalse(list.equals(null));
+    }
+
+    @Test
     void shouldEqualGenericList()
     {
         final int count = 7;
