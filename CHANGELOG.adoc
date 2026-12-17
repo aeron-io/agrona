@@ -4,6 +4,9 @@
 
 === New & Noteworthy
 
+* **[Java]** Avoid `Instant` allocation in `HighResolutionClock` when JDK provides
+`jdk.internal.misc.VM.getNanoTimeAdjustment`. (https://github.com/aeron-io/agrona/pull/[#448])
+
 * **[Java]** Optimise  `OneToOneConcurrentArrayQueue`. (https://github.com/aeron-io/agrona/pull/360[#360])
 
 * **[Java]** Optimise `OneToOneRingBuffer` operations by eliminating negative length write into the message header.
