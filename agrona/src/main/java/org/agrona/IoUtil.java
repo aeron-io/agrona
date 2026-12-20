@@ -23,8 +23,10 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileAttribute;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -186,12 +188,21 @@ public final class IoUtil
      */
     public static void ensureDirectoryExists(final File directory, final String descriptionLabel)
     {
-        if (!directory.exists())
+        ensureDirectoryExists(directory, descriptionLabel, new FileAttribute<?>[0]);
+    }
+
+    public static void ensureDirectoryExists(
+        final File directory, final String descriptionLabel, final FileAttribute<?> ...attrs)
+    {
+        final Path path = directory.toPath();
+        try
         {
-            if (!directory.mkdirs())
-            {
-                throw new IllegalArgumentException("could not create " + descriptionLabel + " directory: " + directory);
-            }
+            Files.createDirectories(path, attrs);
+        }
+        catch (final IOException exception)
+        {
+            throw new IllegalArgumentException("could not create " + descriptionLabel + " directory: " + directory +
+                "reason: " + exception.getMessage());
         }
     }
 
@@ -425,8 +436,15 @@ public final class IoUtil
      */
     public static MappedByteBuffer mapNewFile(final File location, final long length, final boolean fillWithZeros)
     {
+        return mapNewFile(location, length, fillWithZeros, new FileAttribute<?>[0]);
+    }
+
+    public static MappedByteBuffer mapNewFile(
+        final File location, final long length, final boolean fillWithZeros, final FileAttribute<?>... attrs)
+    {
         MappedByteBuffer mappedByteBuffer = null;
-        try (FileChannel channel = FileChannel.open(location.toPath(), CREATE_NEW, READ, WRITE))
+        final Set<OpenOption> openOptions = Set.of(CREATE_NEW, READ, WRITE);
+        try (FileChannel channel = FileChannel.open(location.toPath(), openOptions, attrs))
         {
             mappedByteBuffer = channel.map(READ_WRITE, 0, length);
         }
