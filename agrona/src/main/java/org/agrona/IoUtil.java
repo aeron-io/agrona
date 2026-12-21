@@ -185,21 +185,17 @@ public final class IoUtil
      *
      * @param directory        the directory which definitely exists after this method call.
      * @param descriptionLabel to associate with the directory for any exceptions.
+     * @param attributes       to create file with.
      */
-    public static void ensureDirectoryExists(final File directory, final String descriptionLabel)
-    {
-        ensureDirectoryExists(directory, descriptionLabel, new FileAttribute<?>[0]);
-    }
-
     public static void ensureDirectoryExists(
-        final File directory, final String descriptionLabel, final FileAttribute<?> ...attrs)
+        final File directory, final String descriptionLabel, final FileAttribute<?> ...attributes)
     {
         final Path path = directory.toPath();
         try
         {
-            Files.createDirectories(path, attrs);
+            Files.createDirectories(path, attributes);
         }
-        catch (final IOException exception)
+        catch (final UnsupportedOperationException | IOException exception)
         {
             throw new IllegalArgumentException("could not create " + descriptionLabel + " directory: " + directory +
                 "reason: " + exception.getMessage());
@@ -214,9 +210,13 @@ public final class IoUtil
      * @param directory        the directory which definitely exists after this method call.
      * @param descriptionLabel to associate with the directory for any exceptions and callback.
      * @param callback         to call if directory exists passing back absolute path and descriptionLabel.
+     * @param attributes       to create file with.
      */
     public static void ensureDirectoryIsRecreated(
-        final File directory, final String descriptionLabel, final BiConsumer<String, String> callback)
+        final File directory,
+        final String descriptionLabel,
+        final BiConsumer<String, String> callback,
+        final FileAttribute<?> attributes)
     {
         if (directory.exists())
         {
@@ -224,9 +224,15 @@ public final class IoUtil
             callback.accept(directory.getAbsolutePath(), descriptionLabel);
         }
 
-        if (!directory.mkdirs())
+        final Path path = directory.toPath();
+        try
         {
-            throw new IllegalArgumentException("could not create " + descriptionLabel + " directory: " + directory);
+            Files.createDirectories(path, attributes);
+        }
+        catch (final UnsupportedOperationException | IOException exception)
+        {
+            throw new IllegalArgumentException("could not create " + descriptionLabel + " directory: " + directory +
+                "reason: " + exception.getMessage());
         }
     }
 
@@ -432,19 +438,15 @@ public final class IoUtil
      * @param location      of the file to create and map.
      * @param length        of the file to create and map.
      * @param fillWithZeros to force allocation.
+     * @param attributes    to create file with.
      * @return {@link java.nio.MappedByteBuffer} for the file.
      */
-    public static MappedByteBuffer mapNewFile(final File location, final long length, final boolean fillWithZeros)
-    {
-        return mapNewFile(location, length, fillWithZeros, new FileAttribute<?>[0]);
-    }
-
     public static MappedByteBuffer mapNewFile(
-        final File location, final long length, final boolean fillWithZeros, final FileAttribute<?>... attrs)
+        final File location, final long length, final boolean fillWithZeros, final FileAttribute<?>... attributes)
     {
         MappedByteBuffer mappedByteBuffer = null;
         final Set<OpenOption> openOptions = Set.of(CREATE_NEW, READ, WRITE);
-        try (FileChannel channel = FileChannel.open(location.toPath(), openOptions, attrs))
+        try (FileChannel channel = FileChannel.open(location.toPath(), openOptions, attributes))
         {
             mappedByteBuffer = channel.map(READ_WRITE, 0, length);
         }
