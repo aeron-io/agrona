@@ -423,12 +423,13 @@ public class ExpandableRingBuffer
 
     private boolean resize(final int newMessageLength)
     {
-        final int newCapacity = BitUtil.findNextPositivePowerOfTwo(capacity + newMessageLength);
-        if (newCapacity < capacity || newCapacity > maxCapacity)
+        if (capacity >= maxCapacity || newMessageLength > maxCapacity - size())
         {
             return false;
         }
 
+        final int newCapacity = (int)Math.min(
+            BitUtil.findNextPositivePowerOfTwo((long)capacity + newMessageLength), maxCapacity);
         final UnsafeBuffer tempBuffer = new UnsafeBuffer(
             isDirect ? ByteBuffer.allocateDirect(newCapacity) : ByteBuffer.allocate(newCapacity));
 
