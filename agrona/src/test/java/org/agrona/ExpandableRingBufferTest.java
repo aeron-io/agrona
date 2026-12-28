@@ -309,6 +309,31 @@ class ExpandableRingBufferTest
     }
 
     @Test
+    void shouldExpandToMaxCapacityForMessageLargerThanHalfOfIt()
+    {
+        final ExpandableRingBuffer ringBuffer = new ExpandableRingBuffer(512, 1024, false);
+        final ExpandableRingBuffer.MessageConsumer mockConsumer = mock(ExpandableRingBuffer.MessageConsumer.class);
+        when(mockConsumer.onMessage(any(), anyInt(), anyInt(), anyInt())).thenReturn(Boolean.TRUE);
+
+        // A 320 byte record leaves 704 bytes of the max capacity.
+        assertTrue(ringBuffer.append(TEST_MSG, 0, 312));
+
+        // A 712 byte record does not fit, so it is refused without expanding the buffer.
+        assertFalse(ringBuffer.append(TEST_MSG, 0, 700));
+        assertThat(ringBuffer.capacity(), is(512));
+
+        assertTrue(ringBuffer.append(TEST_MSG, 0, 696));
+        assertThat(ringBuffer.capacity(), is(1024));
+        assertThat(ringBuffer.size(), is(1024));
+
+        assertThat(ringBuffer.consume(mockConsumer, Integer.MAX_VALUE), is(1024));
+        final InOrder inOrder = Mockito.inOrder(mockConsumer);
+        inOrder.verify(mockConsumer).onMessage(any(MutableDirectBuffer.class), anyInt(), eq(312), eq(320));
+        inOrder.verify(mockConsumer).onMessage(any(MutableDirectBuffer.class), anyInt(), eq(696), eq(1024));
+        inOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
     void shouldIterateFromOffsetHeadWithExpansionDueToAppend()
     {
         final int alignedLengthOne = BitUtil.align(MSG_LENGTH_ONE + HEADER_LENGTH, HEADER_ALIGNMENT);
