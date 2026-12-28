@@ -172,7 +172,7 @@ public class BroadcastReceiver
             this.cursor = cursor;
             nextRecord = cursor + align(buffer.getInt(lengthOffset(recordOffset)), RECORD_ALIGNMENT);
 
-            if (PADDING_MSG_TYPE_ID == buffer.getInt(typeOffset(recordOffset)))
+            if (PADDING_MSG_TYPE_ID == buffer.getInt(typeOffset(recordOffset)) && validate())
             {
                 recordOffset = 0;
                 this.cursor = nextRecord;
