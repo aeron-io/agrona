@@ -108,6 +108,7 @@ class CopyBroadcastReceiverTest
             super(ByteBuffer.allocateDirect(CAPACITY + BroadcastBufferDescriptor.TRAILER_LENGTH));
         }
 
+        @Override
         public long getLongVolatile(final int index)
         {
             final long value = super.getLongVolatile(index);
