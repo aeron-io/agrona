@@ -99,7 +99,14 @@ public class CopyBroadcastReceiver
 
             final int length = receiver.length();
             final int capacity = scratchBuffer.capacity();
-            if (length > capacity && !scratchBuffer.isExpandable())
+            final boolean isTooLong = length > capacity && !scratchBuffer.isExpandable();
+            if ((isTooLong || length < 0 || length > receiver.capacity() - receiver.offset()) &&
+                !receiver.validate())
+            {
+                throw new IllegalStateException("unable to keep up with broadcast");
+            }
+
+            if (isTooLong)
             {
                 throw new IllegalStateException(
                     "buffer required length of " + length + " but only has " + capacity);

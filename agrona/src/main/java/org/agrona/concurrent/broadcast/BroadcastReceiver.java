@@ -172,7 +172,7 @@ public class BroadcastReceiver
             this.cursor = cursor;
             nextRecord = cursor + align(buffer.getInt(lengthOffset(recordOffset)), RECORD_ALIGNMENT);
 
-            if (PADDING_MSG_TYPE_ID == buffer.getInt(typeOffset(recordOffset)))
+            if (PADDING_MSG_TYPE_ID == buffer.getInt(typeOffset(recordOffset)) && validate())
             {
                 recordOffset = 0;
                 this.cursor = nextRecord;
@@ -198,7 +198,14 @@ public class BroadcastReceiver
     {
         VarHandle.acquireFence();
 
-        return validate(cursor, buffer, capacity);
+        if (!validate(cursor, buffer, capacity))
+        {
+            // The length may be overwritten, so let the next call detect the lap.
+            nextRecord = cursor;
+            return false;
+        }
+
+        return true;
     }
 
     private boolean validate(final long cursor, final AtomicBuffer buffer, final int capacity)
