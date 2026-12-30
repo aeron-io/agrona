@@ -96,6 +96,39 @@ class CopyBroadcastReceiverTest
         verifyNoInteractions(handler);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "1000000, 1",
+        "1000000, " + PADDING_MSG_TYPE_ID,
+        "1600, 1",
+        "2000, " + PADDING_MSG_TYPE_ID
+    })
+    void shouldKeepReceivingAfterRecordOverwrittenBeforeItsHeaderIsRead(
+        final int overwrittenLength, final int overwrittenTypeId)
+    {
+        transmitter.transmit(MSG_TYPE_ID, message, 0, SIZE_OF_LONG);
+        transmitter.transmit(MSG_TYPE_ID, message, 0, SIZE_OF_LONG);
+
+        final CopyBroadcastReceiver receiver =
+            new CopyBroadcastReceiver(new BroadcastReceiver(buffer), new ExpandableArrayBuffer());
+
+        for (int i = 0; i < message.capacity(); i += SIZE_OF_LONG)
+        {
+            message.putInt(i, overwrittenLength);
+            message.putInt(i + SIZE_OF_INT, overwrittenTypeId);
+        }
+        buffer.lapAfterNextValidation = true;
+        assertThrows(IllegalStateException.class, () -> receiver.receive(handler));
+
+        // The next call reports the lap and moves on to the latest record.
+        transmitter.transmit(MSG_TYPE_ID, message, 0, SIZE_OF_LONG);
+        assertThrows(IllegalStateException.class, () -> receiver.receive(handler));
+        assertEquals(1, receiver.broadcastReceiver().lappedCount());
+
+        transmitter.transmit(MSG_TYPE_ID, message, 0, SIZE_OF_LONG);
+        assertEquals(1, receiver.receive(handler));
+    }
+
     /**
      * Lets the transmitter lap the receiver straight after the receiver has read the tail intent counter.
      */
