@@ -27,6 +27,8 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -185,15 +187,51 @@ public final class IoUtil
      *
      * @param directory        the directory which definitely exists after this method call.
      * @param descriptionLabel to associate with the directory for any exceptions.
-     * @param attributes       to create file with.
+     */
+    public static void ensureDirectoryExists(final File directory, final String descriptionLabel)
+    {
+        final Set<PosixFilePermission> allPermissions = PosixFilePermissions.fromString("rwxrwxrwx");
+        final FileAttribute<Set<PosixFilePermission>> attribute = PosixFilePermissions.asFileAttribute(allPermissions);
+        ensureDirectoryExists(directory, descriptionLabel, attribute);
+    }
+
+    /**
+     * Create a directory if it doesn't already exist.
+     *
+     * @param directory           the directory which definitely exists after this method call.
+     * @param descriptionLabel    to associate with the directory for any exceptions.
+     * @param posixFileAttribute  to create file with.
      */
     public static void ensureDirectoryExists(
-        final File directory, final String descriptionLabel, final FileAttribute<?> ...attributes)
+        final File directory,
+        final String descriptionLabel,
+        final FileAttribute<Set<PosixFilePermission>> posixFileAttribute)
     {
         final Path path = directory.toPath();
+        final boolean posixFilePermissionsSupported = path.getFileSystem()
+            .supportedFileAttributeViews()
+            .contains("posix");
+
+        final Set<PosixFilePermission> permissions = posixFileAttribute.value();
+        if (posixFilePermissionsSupported &&
+            (!permissions.contains(PosixFilePermission.OWNER_READ) ||
+            !permissions.contains(PosixFilePermission.OWNER_WRITE) ||
+            !permissions.contains(PosixFilePermission.OWNER_EXECUTE)))
+        {
+            final String msg = "PosixFilePermissions must include OWNER_READ, OWNER_WRITE, and OWNER_EXECUTE";
+            throw new IllegalStateException(msg);
+        }
+
         try
         {
-            Files.createDirectories(path, attributes);
+            if (posixFilePermissionsSupported)
+            {
+                Files.createDirectories(path, posixFileAttribute);
+            }
+            else
+            {
+                Files.createDirectories(path);
+            }
         }
         catch (final UnsupportedOperationException | IOException exception)
         {
@@ -210,24 +248,64 @@ public final class IoUtil
      * @param directory        the directory which definitely exists after this method call.
      * @param descriptionLabel to associate with the directory for any exceptions and callback.
      * @param callback         to call if directory exists passing back absolute path and descriptionLabel.
-     * @param attributes       to create file with.
+     */
+    public static void ensureDirectoryIsRecreated(
+        final File directory,
+        final String descriptionLabel,
+        final BiConsumer<String, String> callback)
+    {
+        final Set<PosixFilePermission> allPermissions = PosixFilePermissions.fromString("rwxrwxrwx");
+        final FileAttribute<Set<PosixFilePermission>> attribute = PosixFilePermissions.asFileAttribute(allPermissions);
+        ensureDirectoryIsRecreated(directory, descriptionLabel, callback, attribute);
+    }
+
+    /**
+     * Create a directory, removing previous directory if it already exists.
+     * <p>
+     * Call callback if it does exist.
+     *
+     * @param directory            the directory which definitely exists after this method call.
+     * @param descriptionLabel     to associate with the directory for any exceptions and callback.
+     * @param callback             to call if directory exists passing back absolute path and descriptionLabel.
+     * @param posixFileAttribute   to create file with.
      */
     public static void ensureDirectoryIsRecreated(
         final File directory,
         final String descriptionLabel,
         final BiConsumer<String, String> callback,
-        final FileAttribute<?> attributes)
+        final FileAttribute<Set<PosixFilePermission>> posixFileAttribute)
     {
+        final Path path = directory.toPath();
+        final boolean posixFilePermissionsSupported = path.getFileSystem()
+            .supportedFileAttributeViews()
+            .contains("posix");
+
+        final Set<PosixFilePermission> permissions = posixFileAttribute.value();
+        if (posixFilePermissionsSupported &&
+            (!permissions.contains(PosixFilePermission.OWNER_READ) ||
+            !permissions.contains(PosixFilePermission.OWNER_WRITE) ||
+            !permissions.contains(PosixFilePermission.OWNER_EXECUTE)))
+        {
+            final String msg = "PosixFilePermissions must include OWNER_READ, OWNER_WRITE, and OWNER_EXECUTE";
+            throw new IllegalStateException(msg);
+        }
+
         if (directory.exists())
         {
             delete(directory, false);
             callback.accept(directory.getAbsolutePath(), descriptionLabel);
         }
 
-        final Path path = directory.toPath();
         try
         {
-            Files.createDirectories(path, attributes);
+            if (posixFilePermissionsSupported)
+            {
+                Files.createDirectories(path, posixFileAttribute);
+            }
+            else
+            {
+                Files.createDirectories(path);
+            }
         }
         catch (final UnsupportedOperationException | IOException exception)
         {
@@ -431,22 +509,57 @@ public final class IoUtil
     }
 
     /**
+     * Create a new file, fill with 0s, and return a {@link java.nio.MappedByteBuffer} for the file.
+     * <p>
+     * The file itself will be closed, but the mapping will persist.
+     *
+     * @param location of the file to create and map.
+     * @param length   of the file to create and map.
+     * @param fillWithZeros           to force allocation.
+     * @return {@link java.nio.MappedByteBuffer} for the file.
+     */
+    public static MappedByteBuffer mapNewFile(final File location, final long length, final boolean fillWithZeros)
+    {
+        final Set<PosixFilePermission> allPermissions = PosixFilePermissions.fromString("rwxrwxrwx");
+        final FileAttribute<Set<PosixFilePermission>> attribute = PosixFilePermissions.asFileAttribute(allPermissions);
+        return mapNewFile(location, length, fillWithZeros, attribute);
+    }
+
+    /**
      * Create a new file, and optionally fill with 0s, and return a {@link java.nio.MappedByteBuffer} for the file.
      * <p>
      * The file itself will be closed, but the mapping will persist.
      *
-     * @param location      of the file to create and map.
-     * @param length        of the file to create and map.
-     * @param fillWithZeros to force allocation.
-     * @param attributes    to create file with.
+     * @param location                of the file to create and map.
+     * @param length                  of the file to create and map.
+     * @param fillWithZeros           to force allocation.
+     * @param posixFileAttribute      to create file with.
      * @return {@link java.nio.MappedByteBuffer} for the file.
      */
     public static MappedByteBuffer mapNewFile(
-        final File location, final long length, final boolean fillWithZeros, final FileAttribute<?>... attributes)
+        final File location,
+        final long length,
+        final boolean fillWithZeros,
+        final FileAttribute<Set<PosixFilePermission>> posixFileAttribute)
     {
+        final Path path = location.toPath();
+        final boolean posixFilePermissionsSupported = path.getFileSystem()
+            .supportedFileAttributeViews()
+            .contains("posix");
+
+        final Set<PosixFilePermission> permissions = posixFileAttribute.value();
+        if (posixFilePermissionsSupported &&
+            (!permissions.contains(PosixFilePermission.OWNER_READ) ||
+            !permissions.contains(PosixFilePermission.OWNER_WRITE)))
+        {
+            final String msg = "PosixFilePermissions must include OWNER_READ and OWNER_WRITE";
+            throw new IllegalStateException(msg);
+        }
+
         MappedByteBuffer mappedByteBuffer = null;
         final Set<OpenOption> openOptions = Set.of(CREATE_NEW, READ, WRITE);
-        try (FileChannel channel = FileChannel.open(location.toPath(), openOptions, attributes))
+        try (FileChannel channel = posixFilePermissionsSupported ?
+            FileChannel.open(path, openOptions, posixFileAttribute) : FileChannel.open(path, openOptions))
         {
             mappedByteBuffer = channel.map(READ_WRITE, 0, length);
         }
